@@ -1,6 +1,9 @@
 # Etap 2: wyniki (bez_slow_z_apostrofem)
 
-- Słów po czyszczeniu: 228371 (przed: 239215)
+- Słów przed czyszczeniem: 239215
+- Usunięte słowa z apostrofem: 10633
+- Usunięte słowa ze znakiem spoza alfabetu (j, k, w, x, y, æ...): 211
+- Słów po czyszczeniu: 228371
 - Znaków (litery i spacje): 1304608
 - Liczba symboli: 22 (21 liter + spacja)
 
@@ -39,3 +42,12 @@
 - Różnica (Huffman - entropia): 0.0442 bit/symbol
 - Efektywność kodu (entropia / średnia długość): 98.90%
 - Dla porównania kod o stałej długości: 5 bit/symbol
+
+## Wnioski
+
+- Najczęstszy symbol to spacja (17.5%), z liter: e, a, i, o, n. Włoski ma dużo samogłosek, bo prawie każde słowo kończy się samogłoską.
+- Najrzadsze litery: f, b, z, q. Dostają najdłuższe kody.
+- Huffman daje częstym symbolom krótkie kody, a rzadkim długie. Kod jest prefiksowy (żaden kod nie jest początkiem innego), więc tekst da się jednoznacznie odkodować.
+- Średnia długość kodu (4.0096 bit) jest większa od entropii (3.9654 bit) o mniej niż 1 bit, zgodnie z teorią (H <= L < H + 1). Entropia to dolna granica: żaden kod znak po znaku nie może być krótszy.
+- Huffman jest ok. 20% krótszy niż kod o stałej długości 5 bitów.
+- Entropię liczymy w natach (ln, jak w zadaniu) i w bitach (log2). Kod Huffmana jest binarny, więc porównujemy go z entropią w bitach.

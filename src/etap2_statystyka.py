@@ -25,16 +25,20 @@ def bez_akcentu(slowo):
 
 def oczysc(slowa, wariant):
     wynik = []
+    usuniete = Counter()
     for slowo in slowa:
         if "'" in slowo:
             if wariant == "bez_slow_z_apostrofem":
+                usuniete["apostrof"] += 1
                 continue
             slowo = slowo.replace("'", "")
         slowo = bez_akcentu(slowo)
         # Słowo ze znakiem spoza alfabetu (np. j, k, æ) usuwamy w całości.
         if slowo and all(z in ALFABET for z in slowo):
             wynik.append(slowo)
-    return wynik
+        else:
+            usuniete["obcy znak"] += 1
+    return wynik, usuniete
 
 
 def huffman(czestosci):
@@ -52,12 +56,18 @@ def huffman(czestosci):
     return kopiec[0][2]
 
 
+def kod_prefiksowy(kody):
+    # Żaden kod nie może być początkiem innego, inaczej nie da się odkodować tekstu.
+    posortowane = sorted(kody.values())
+    return all(not b.startswith(a) for a, b in zip(posortowane, posortowane[1:]))
+
+
 def nazwa(symbol):
     return "spacja" if symbol == SPACJA else symbol
 
 
 def analizuj(slowa_korpusu, wariant):
-    slowa = oczysc(slowa_korpusu, wariant)
+    slowa, usuniete = oczysc(slowa_korpusu, wariant)
     tekst = SPACJA.join(slowa)
 
     folder_danych = Path("data/etap2") / wariant
@@ -73,11 +83,17 @@ def analizuj(slowa_korpusu, wariant):
 
     kody = huffman(czestosci)
     srednia_dlugosc = sum(p[s] * len(kody[s]) for s in kody)
+    assert kod_prefiksowy(kody)
+    assert entropia_bit <= srednia_dlugosc < entropia_bit + 1
+    staly = math.ceil(math.log2(len(czestosci)))
 
     linie = [
         f"# Etap 2: wyniki ({wariant})",
         "",
-        f"- Słów po czyszczeniu: {len(slowa)} (przed: {len(slowa_korpusu)})",
+        f"- Słów przed czyszczeniem: {len(slowa_korpusu)}",
+        f"- Usunięte słowa z apostrofem: {usuniete['apostrof']}",
+        f"- Usunięte słowa ze znakiem spoza alfabetu (j, k, w, x, y, æ...): {usuniete['obcy znak']}",
+        f"- Słów po czyszczeniu: {len(slowa)}",
         f"- Znaków (litery i spacje): {wszystkie}",
         f"- Liczba symboli: {len(czestosci)} (21 liter + spacja)",
         "",
@@ -99,7 +115,24 @@ def analizuj(slowa_korpusu, wariant):
         f"- Średnia długość kodu Huffmana: {srednia_dlugosc:.4f} bit/symbol",
         f"- Różnica (Huffman - entropia): {srednia_dlugosc - entropia_bit:.4f} bit/symbol",
         f"- Efektywność kodu (entropia / średnia długość): {100 * entropia_bit / srednia_dlugosc:.2f}%",
-        f"- Dla porównania kod o stałej długości: {math.ceil(math.log2(len(czestosci)))} bit/symbol",
+        f"- Dla porównania kod o stałej długości: {staly} bit/symbol",
+        "",
+        "## Wnioski",
+        "",
+        f"- Najczęstszy symbol to spacja ({100 * p[SPACJA]:.1f}%), z liter: "
+        + ", ".join(nazwa(s) for s, _ in czestosci.most_common(6) if s != SPACJA)
+        + ". Włoski ma dużo samogłosek, bo prawie każde słowo kończy się samogłoską.",
+        "- Najrzadsze litery: "
+        + ", ".join(nazwa(s) for s, _ in czestosci.most_common()[-4:])
+        + ". Dostają najdłuższe kody.",
+        "- Huffman daje częstym symbolom krótkie kody, a rzadkim długie. "
+        "Kod jest prefiksowy (żaden kod nie jest początkiem innego), więc tekst da się jednoznacznie odkodować.",
+        f"- Średnia długość kodu ({srednia_dlugosc:.4f} bit) jest większa od entropii ({entropia_bit:.4f} bit) "
+        "o mniej niż 1 bit, zgodnie z teorią (H <= L < H + 1). "
+        "Entropia to dolna granica: żaden kod znak po znaku nie może być krótszy.",
+        f"- Huffman jest ok. {100 * (1 - srednia_dlugosc / staly):.0f}% krótszy niż kod o stałej długości {staly} bitów.",
+        "- Entropię liczymy w natach (ln, jak w zadaniu) i w bitach (log2). "
+        "Kod Huffmana jest binarny, więc porównujemy go z entropią w bitach.",
         "",
     ]
 

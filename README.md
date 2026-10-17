@@ -12,9 +12,9 @@ Projekt z Przetwarzania języka naturalnego (AGH). Filip Sobala, Dawid Sanocki.
 ## Gdzie co jest
 - `data/raw/`: surowa książka
 - `data/clean/`: czysty korpus
-- `src/`: skrypty, jeden na etap
 - `data/etap2/`: korpus etapu 2 (tylko litery i spacje), dwa warianty apostrofu
-- `report/`: notatki do sprawozdania, wyniki etapów
+- `src/`: skrypty, jeden na etap
+- `report/`: wyniki etapów (`report/etap2/`), wątpliwości i pytania do prowadzącego (`report/notatki.md`)
 
 ## Etap 1: jak
 1. Książka z Project Gutenberg do `data/raw/`.
@@ -25,6 +25,6 @@ Projekt z Przetwarzania języka naturalnego (AGH). Filip Sobala, Dawid Sanocki.
 1. `python src/etap2_statystyka.py`
 2. Alfabet: 21 liter włoskich + spacja. Akcenty zamieniamy na litery bazowe (è -> e), słowa z innymi znakami (j, k, w, x, y, æ...) usuwamy.
 3. Apostrof: dwa warianty, do decyzji prowadzącego:
-   - `apostrof_usuniety`: l' -> l,
+   - `apostrof_usuniety`: `l'` -> `l`,
    - `bez_slow_z_apostrofem`: takie słowa wypadają.
-4. Wyniki: `report/etap2/<wariant>/wyniki.md` (częstość, entropia, kody Huffmana).
+4. Wyniki: `report/etap2/<wariant>/wyniki.md` (częstość, entropia, kody Huffmana, wnioski), porównanie wersji: `report/etap2/README.md`.
