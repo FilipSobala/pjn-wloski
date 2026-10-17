@@ -10,7 +10,7 @@
 
 # Etap 2: pytania do prowadzącego
 
-- **Apostrof:** co robić ze słowami typu `l'`, `dell'`, `po'`? Usunąć sam apostrof (`l'` -> `l`) czy całe słowa? Mamy obie wersje, wyniki prawie się nie różnią.
+- **Apostrof:** co robić ze słowami typu `l'`, `dell'`, `po'`? Usunąć sam apostrof (`l'` -> `l`), usunąć całe słowa, czy rozwinąć skrót (`l'` -> `lo`/`la`, wymaga słownika rodzajów)? Mamy dwie pierwsze wersje, wyniki liter prawie się nie różnią. Do decyzji domyślnie `l'` -> `l`.
 - **Akcenty:** czy `è`, `à`, `ò` liczyć jako zwykłe `e`, `a`, `o` (tak zrobiliśmy), czy jako osobne symbole?
 - **Obce litery:** czy j, k, w, x, y wykluczać (tak zrobiliśmy, 21 liter wg Wikipedii), czy brać pełne 26?
 - **Spacja w entropii:** entropię liczymy razem ze spacją (22 symbole), bo Huffman ma kodować spację. Czy podać też entropię samych liter?
