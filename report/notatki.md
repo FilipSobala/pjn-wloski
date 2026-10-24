@@ -15,3 +15,9 @@
 - **Obce litery:** czy j, k, w, x, y wykluczać (tak zrobiliśmy, 21 liter wg Wikipedii), czy brać pełne 26?
 - **Spacja w entropii:** entropię liczymy razem ze spacją (22 symbole), bo Huffman ma kodować spację. Czy podać też entropię samych liter?
 - **Jednostki:** w zadaniu jest `ln` (naty), a Huffman daje bity. Podajemy oba wyniki, porównujemy w bitach. Czy tak ma być?
+
+# Etap 3: pytania do prowadzącego
+
+- **Rdzeń:** liczymy go jako 100 słów z największą liczbą różnych sąsiadów (słowa stojące obok siebie w tekście). Czy chodziło o to, czy o inną miarę (np. liczbę wszystkich połączeń z powtórzeniami)?
+- **Granice zdań:** korpus nie ma interpunkcji, więc graf łączy też ostatnie słowo zdania z pierwszym słowem następnego.
+- **Skróty z apostrofem:** w wersji `apostrof_usuniety` w rdzeniu są `l`, `d`, `s`. To jeden z powodów, żeby zdecydować, co robić z apostrofem.

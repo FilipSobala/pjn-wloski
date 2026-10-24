@@ -1,0 +1,6 @@
+# Wyniki: apostrof_usuniety
+
+- `wyniki.md`: najczęstsze słowa, prawo Zipfa, liczba słów na 90% tekstu, rdzeń (100 słów z największą liczbą sąsiadów) i wnioski.
+- `zipf.png`: wykres ranga-liczba w skali log-log z prostą Zipfa.
+- Korpus: `data/etap2/apostrof_usuniety/korpus.txt`.
+- Pliki generuje `src/etap3_slowa.py`, nie edytować ręcznie.
