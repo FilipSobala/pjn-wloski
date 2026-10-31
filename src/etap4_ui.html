@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Generator zdań</title>
+<style>
+:root {
+  --tlo: #f6f2ea; --karta: #fffdf8; --tekst: #24211c; --cichy: #6f685c; --linia: #ddd5c6;
+  --s: #1f7a5c; --s-tlo: #dcefe6; --v: #b5372e; --v-tlo: #f8e0dc; --o: #2a5bab; --o-tlo: #dee8f7;
+  --akcent: #24211c; --akcent-tekst: #fffdf8;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --tlo: #1b1a17; --karta: #25231f; --tekst: #f1ece1; --cichy: #a79f90; --linia: #3b382f;
+    --s: #63c9a3; --s-tlo: #1d3a2f; --v: #f0897f; --v-tlo: #472320; --o: #8db4f2; --o-tlo: #20324f;
+    --akcent: #f1ece1; --akcent-tekst: #25231f;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--tlo); color: var(--tekst);
+  font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+.scena {
+  position: sticky; top: 0; z-index: 5; background: var(--tlo);
+  border-bottom: 1px solid var(--linia); padding: 18px 24px 14px;
+}
+.scena-wnetrze, main { max-width: 1120px; margin: 0 auto; }
+.etykieta { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--cichy); }
+#zdanie {
+  min-height: 62px; margin: 8px 0 12px; display: flex; flex-wrap: wrap; align-items: baseline;
+  font: 600 clamp(26px, 4vw, 40px)/1.25 Georgia, "Times New Roman", serif;
+}
+.czesc {
+  padding: 0 6px; margin: 2px 8px 2px 0; border-radius: 6px; animation: wjazd .22s ease-out;
+}
+.czesc.S { color: var(--s); background: var(--s-tlo); }
+.czesc.V { color: var(--v); background: var(--v-tlo); }
+.czesc.O { color: var(--o); background: var(--o-tlo); }
+.czesc.sklejona-prawo { margin-right: 0; border-radius: 6px 0 0 6px; padding-right: 0; }
+.czesc.sklejona-lewo { border-radius: 0 6px 6px 0; padding-left: 0; }
+.znak { margin-left: -8px; }
+@keyframes wjazd { from { opacity: 0; transform: translateY(5px); } }
+@media (prefers-reduced-motion: reduce) { .czesc { animation: none; } }
+#blad { color: var(--v); font: 500 17px/1.4 inherit; }
+.przyciski { display: flex; flex-wrap: wrap; gap: 8px; }
+button {
+  font: inherit; color: var(--tekst); background: var(--karta); border: 1px solid var(--linia);
+  border-radius: 8px; padding: 7px 13px; cursor: pointer;
+}
+button:hover { border-color: var(--cichy); }
+button.glowny { background: var(--akcent); color: var(--akcent-tekst); border-color: var(--akcent); font-weight: 600; }
+:focus-visible { outline: 2px solid var(--o); outline-offset: 2px; }
+
+main { padding: 20px 24px 48px; }
+.kroki { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: start; }
+.krok { background: var(--karta); border: 1px solid var(--linia); border-radius: 12px; padding: 16px; min-width: 0; }
+.krok h2 { margin: 0 0 12px; font-size: 16px; display: flex; align-items: center; gap: 9px; }
+.litera {
+  display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 8px;
+  font: 700 17px Georgia, serif;
+}
+.krok.S .litera { color: var(--s); background: var(--s-tlo); }
+.krok.V .litera { color: var(--v); background: var(--v-tlo); }
+.krok.O .litera { color: var(--o); background: var(--o-tlo); }
+.krok.wylaczony { opacity: .6; }
+.pole { margin-top: 12px; }
+.pole > .etykieta { display: block; margin-bottom: 5px; }
+select {
+  width: 100%; font: inherit; color: var(--tekst); background: var(--tlo);
+  border: 1px solid var(--linia); border-radius: 8px; padding: 8px;
+}
+.segment { display: flex; flex-wrap: wrap; gap: 4px; background: var(--tlo); padding: 3px; border-radius: 9px; }
+.segment label { flex: 1 1 auto; cursor: pointer; }
+.segment input { position: absolute; opacity: 0; }
+.segment span {
+  display: block; padding: 6px 8px; text-align: center; border-radius: 7px; font-size: 14px; white-space: nowrap;
+}
+.segment input:checked + span { background: var(--akcent); color: var(--akcent-tekst); font-weight: 600; }
+.segment input:focus-visible + span { outline: 2px solid var(--o); }
+.segment input:disabled + span { opacity: .35; cursor: not-allowed; }
+.ptaszek { display: flex; gap: 7px; align-items: center; margin-top: 10px; font-size: 14px; }
+table.osoby { width: 100%; border-collapse: collapse; font-size: 14px; }
+.osoby th { font-weight: 500; color: var(--cichy); text-align: left; padding: 3px 4px; }
+.osoby td { padding: 2px; }
+.osoby label { display: block; cursor: pointer; }
+.osoby input { position: absolute; opacity: 0; }
+.osoby span { display: block; text-align: center; padding: 6px 4px; border-radius: 7px; background: var(--tlo); }
+.osoby input:checked + span { background: var(--akcent); color: var(--akcent-tekst); font-weight: 600; }
+.osoby input:focus-visible + span { outline: 2px solid var(--o); }
+.osoby input:disabled + span { opacity: .3; cursor: not-allowed; text-decoration: line-through; }
+.uwaga { font-size: 13px; color: var(--cichy); margin: 8px 0 0; }
+[hidden] { display: none !important; }
+
+.dol { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 16px; margin-top: 16px; }
+.panel { background: var(--karta); border: 1px solid var(--linia); border-radius: 12px; padding: 16px; min-width: 0; }
+.panel h2 { margin: 0 0 10px; font-size: 16px; }
+#drzewo { overflow-x: auto; }
+#drzewo svg { display: block; margin: 0 auto; }
+#drzewo text { font: 14px -apple-system, "Segoe UI", sans-serif; fill: var(--cichy); }
+#drzewo text.slowo { font: 600 16px Georgia, serif; fill: var(--tekst); }
+#drzewo line { stroke: var(--linia); stroke-width: 1.4; }
+ul { margin: 0; padding-left: 18px; }
+li { margin-bottom: 5px; }
+#historia { list-style: none; padding: 0; }
+#historia button { display: block; width: 100%; text-align: left; font-family: Georgia, serif; border: 0; background: none; padding: 4px 0; overflow-wrap: anywhere; }
+#historia button:hover { text-decoration: underline; }
+@media (max-width: 860px) {
+  .kroki, .dol { grid-template-columns: minmax(0, 1fr); }
+  .scena { padding: 12px 16px 10px; }
+  main { padding: 16px 16px 40px; }
+}
+</style>
+</head>
+<body>
+<header class="scena"><div class="scena-wnetrze">
+  <div class="etykieta">Generator struktur syntaktycznych · włoski · SVO</div>
+  <div id="zdanie" aria-live="polite"></div>
+  <div id="blad" role="alert" hidden></div>
+  <div class="przyciski">
+    <button class="glowny" id="losuj">🎲 Losuj zdanie</button>
+    <button id="mow">🔊 Przeczytaj</button>
+    <button id="kopiuj">Kopiuj</button>
+    <button id="zapamietaj">Zapisz w historii</button>
+  </div>
+</div></header>
+
+<main>
+  <div class="kroki">
+    <section class="krok S" id="krok-S"><h2><span class="litera">S</span> Podmiot</h2><div id="panel-S"></div></section>
+    <section class="krok V"><h2><span class="litera">V</span> Orzeczenie</h2>
+      <div class="pole"><span class="etykieta">Rodzaj czasownika</span><div class="segment" id="typ-v"></div></div>
+      <div class="pole"><span class="etykieta">Czasownik</span><select id="czasownik" aria-label="Czasownik"></select></div>
+      <div class="pole"><span class="etykieta">Forma zdania</span><div class="segment" id="forma"></div></div>
+      <label class="ptaszek" id="zakaz-pole" hidden><input type="checkbox" id="zakaz"> zakaz (non…)</label>
+      <div class="pole" id="czas-pole"><span class="etykieta">Czas</span><select id="czas" aria-label="Czas"></select></div>
+    </section>
+    <section class="krok O" id="krok-O"><h2><span class="litera">O</span> Dopełnienie</h2>
+      <div id="panel-O"></div>
+      <p class="uwaga" id="bez-O" hidden>Ten czasownik nie przyjmuje dopełnienia bliższego.</p>
+    </section>
+  </div>
+  <div class="dol">
+    <section class="panel"><h2>Drzewo składniowe</h2><div id="drzewo"></div></section>
+    <div>
+      <section class="panel"><h2>Dlaczego tak?</h2><ul id="notatki"></ul></section>
+      <section class="panel" style="margin-top:16px"><h2>Historia</h2><ul id="historia"></ul></section>
+    </div>
+  </div>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const OKRESLNIKI = [["okreslony", "określony"], ["nieokreslony", "nieokreślony"], ["dzierzawczy", "dzierżawczy"], ["wskazujacy", "wskazujący"], ["brak", "brak"]];
+const WLASCICIELE = [["io", "mój"], ["tu", "twój"], ["lui", "jego/jej"], ["noi", "nasz"], ["voi", "wasz"], ["loro", "ich"]];
+const TYPY_V = [["p", "przechodni"], ["n", "nieprzechodni"], ["z", "zwrotny"]];
+let slownik, ostatnie = "", licznik = 0;
+
+const stan = {
+  S: { typ: "fraza", rzeczownik: "ragazzo", przymiotnik: "", pozycja: "po", liczba: "poj", okreslnik: "okreslony", wlasciciel: "io", wskazujacy: "questo", osoba: 1, rodzaj: "m", opusc: false },
+  V: { typ: "p", czasownik: "mangiare", czas: "presente", forma: "twierdzaca", przeczenie: false },
+  O: { typ: "fraza", rzeczownik: "mela", przymiotnik: "", pozycja: "po", liczba: "poj", okreslnik: "okreslony", wlasciciel: "io", wskazujacy: "questo", osoba: 3, rodzaj: "m" },
+};
+
+function el(tag, wlasc, ...dzieci) {
+  const e = Object.assign(document.createElement(tag), wlasc);
+  e.append(...dzieci);
+  return e;
+}
+
+function segment(nazwa, opcje, wartosc, zmien, zablokowane = () => false) {
+  const div = el("div", { className: "segment" });
+  segmentWypelnij(div, nazwa, opcje, wartosc, zmien, zablokowane);
+  return div;
+}
+
+function segmentWypelnij(div, nazwa, opcje, wartosc, zmien, zablokowane = () => false) {
+  div.replaceChildren(...opcje.map(([k, opis]) => {
+    const input = el("input", { type: "radio", name: nazwa, value: k, checked: k === wartosc, disabled: zablokowane(k) });
+    input.addEventListener("change", () => zmien(k));
+    return el("label", {}, input, el("span", { textContent: opis }));
+  }));
+}
+
+function lista(opcje, wartosc, zmien, opis) {
+  const s = el("select", { ariaLabel: opis });
+  s.append(...opcje.map(([k, t]) => el("option", { value: k, textContent: t })));
+  s.value = wartosc;
+  s.addEventListener("change", () => zmien(s.value));
+  return s;
+}
+
+function pole(tytul, zawartosc) {
+  return el("div", { className: "pole" }, el("span", { className: "etykieta", textContent: tytul }), zawartosc);
+}
+
+function tabelaOsob(rola, f, dozwolone) {
+  const komorka = (osoba, liczba, rodzaj, tekst) => {
+    const wybrana = +f.osoba === osoba && f.liczba === liczba && (osoba < 3 || liczba === "mn" || f.rodzaj === rodzaj);
+    const input = el("input", { type: "radio", name: "os-" + rola, checked: wybrana, disabled: !dozwolone(osoba, liczba) });
+    input.setAttribute("aria-label", tekst);
+    input.addEventListener("change", () => {
+      f.osoba = osoba; f.liczba = liczba;
+      if (osoba === 3 && rodzaj) f.rodzaj = rodzaj;
+      rysuj();
+    });
+    return el("td", {}, el("label", {}, input, el("span", { textContent: tekst })));
+  };
+  const nijaki = el("input", { type: "radio", disabled: true });
+  nijaki.setAttribute("aria-label", "rodzaj nijaki, nie istnieje");
+  const tabela = el("table", { className: "osoby" },
+    el("tr", {}, el("th"), el("th", { textContent: "l. poj." }), el("th", { textContent: "l. mn." })),
+    el("tr", {}, el("th", { textContent: "os. 1" }), komorka(1, "poj", null, rola === "O" ? "mi" : "io"), komorka(1, "mn", null, rola === "O" ? "ci" : "noi")),
+    el("tr", {}, el("th", { textContent: "os. 2" }), komorka(2, "poj", null, rola === "O" ? "ti" : "tu"), komorka(2, "mn", null, rola === "O" ? "vi" : "voi")),
+    el("tr", {}, el("th", { textContent: "os. 3 r.m." }), komorka(3, "poj", "m", rola === "O" ? "lo" : "lui"), komorka(3, "mn", "m", rola === "O" ? "li" : "loro")),
+    el("tr", {}, el("th", { textContent: "os. 3 r.ż." }), komorka(3, "poj", "f", rola === "O" ? "la" : "lei"), komorka(3, "mn", "f", rola === "O" ? "le" : "loro")),
+    el("tr", {}, el("th", { textContent: "os. 3 r.n." }), el("td", {}, el("label", { title: "Włoski nie ma rodzaju nijakiego" }, nijaki, el("span", { textContent: "—" }))), el("td", {})),
+  );
+  return pole("Osoba i liczba", tabela);
+}
+
+function panelFrazy(rola, f, rozkaz) {
+  const panel = $("panel-" + rola);
+  const dozwolone = (o, l) => !(rola === "S" && rozkaz) || ["2poj", "1mn", "2mn"].includes(o + l);
+  const elementy = [pole("Co to jest?", segment("typ-" + rola, [["fraza", "fraza rzeczownikowa"], ["zaimek", "zaimek osobowy"]], f.typ,
+    k => { f.typ = k; rysuj(); }, k => rola === "S" && rozkaz && k === "fraza"))];
+
+  if (f.typ === "zaimek") {
+    elementy.push(tabelaOsob(rola, f, dozwolone));
+    const czy3 = +f.osoba === 3;
+    if (!czy3 && stan.V.czas === "passato") {
+      elementy.push(pole("Rodzaj (dla zgody imiesłowu)", segment("rodzaj-" + rola, [["m", "męski"], ["f", "żeński"]], f.rodzaj, k => { f.rodzaj = k; rysuj(); })));
+    }
+    if (rola === "S" && !rozkaz) {
+      const pt = el("input", { type: "checkbox", checked: f.opusc });
+      pt.addEventListener("change", () => { f.opusc = pt.checked; rysuj(); });
+      elementy.push(el("label", { className: "ptaszek" }, pt, "opuść zaimek (pro-drop)"));
+    }
+  } else {
+    elementy.push(pole("Rzeczownik", lista(slownik.rzeczowniki.map(r => [r.slowo, `${r.slowo} (${r.rodzaj === "m" ? "m" : "ż"}) · ${r.pl}`]), f.rzeczownik, v => { f.rzeczownik = v; rysuj(); }, "Rzeczownik")));
+    elementy.push(pole("Liczba", segment("liczba-" + rola, [["poj", "pojedyncza"], ["mn", "mnoga"]], f.liczba, k => { f.liczba = k; rysuj(); })));
+    elementy.push(pole("Przymiotnik", lista([["", "bez przymiotnika"], ...slownik.przymiotniki.map(p => [p.slowo, `${p.slowo} · ${p.pl}`])], f.przymiotnik, v => { f.przymiotnik = v; rysuj(); }, "Przymiotnik")));
+    if (f.przymiotnik) {
+      elementy.push(pole("Miejsce przymiotnika", segment("poz-" + rola, [["po", "po rzeczowniku"], ["przed", "przed"]], f.pozycja, k => { f.pozycja = k; rysuj(); })));
+    }
+    elementy.push(pole("Określnik", lista(OKRESLNIKI, f.okreslnik, v => { f.okreslnik = v; rysuj(); }, "Określnik")));
+    if (f.okreslnik === "dzierzawczy") {
+      elementy.push(pole("Czyj?", lista(WLASCICIELE, f.wlasciciel, v => { f.wlasciciel = v; rysuj(); }, "Czyj")));
+    }
+    if (f.okreslnik === "wskazujacy") {
+      elementy.push(pole("Który?", segment("wsk-" + rola, [["questo", "ten (questo)"], ["quello", "tamten (quello)"]], f.wskazujacy, k => { f.wskazujacy = k; rysuj(); })));
+    }
+  }
+  panel.replaceChildren(...elementy);
+}
+
+function wybor() {
+  const { typ, ...orzeczenie } = stan.V;
+  return { podmiot: stan.S, orzeczenie, dopelnienie: typ === "p" ? stan.O : null };
+}
+
+async function rysuj() {
+  const v = stan.V, rozkaz = v.forma === "rozkazujaca";
+  if (rozkaz && (stan.S.typ === "fraza" || !["2poj", "1mn", "2mn"].includes(stan.S.osoba + stan.S.liczba))) {
+    Object.assign(stan.S, { typ: "zaimek", osoba: 2, liczba: "poj" });
+  }
+  panelFrazy("S", stan.S, rozkaz);
+  const czyO = v.typ === "p";
+  $("panel-O").hidden = !czyO;
+  $("bez-O").hidden = czyO;
+  $("krok-O").classList.toggle("wylaczony", !czyO);
+  if (czyO) panelFrazy("O", stan.O, false);
+  segmentWypelnij($("typ-v"), "typ-v", TYPY_V, v.typ, k => {
+    v.typ = k;
+    v.czasownik = slownik.czasowniki.find(c => c.typ === k).slowo;
+    rysuj();
+  });
+  const czas = $("czasownik");
+  czas.replaceChildren(...slownik.czasowniki.filter(c => c.typ === v.typ).map(c => el("option", { value: c.slowo, textContent: `${c.slowo} · ${c.pl}` })));
+  czas.value = v.czasownik;
+  segmentWypelnij($("forma"), "forma", Object.entries(slownik.formy), v.forma, k => { v.forma = k; if (k !== "rozkazujaca") v.przeczenie = false; rysuj(); });
+  $("czas-pole").hidden = rozkaz;
+  $("zakaz-pole").hidden = !rozkaz;
+  $("zakaz").checked = v.przeczenie;
+
+  const moj = ++licznik;
+  const odp = await fetch("/api/zdanie", { method: "POST", body: JSON.stringify(wybor()) });
+  const dane = await odp.json();
+  if (moj !== licznik) return;
+  if (!odp.ok) { $("blad").textContent = dane.blad; $("blad").hidden = false; return; }
+  $("blad").hidden = true;
+  pokazZdanie(dane);
+}
+
+function pokazZdanie(d) {
+  const skrzynka = $("zdanie");
+  const zmiana = d.zdanie !== ostatnie;
+  ostatnie = d.zdanie;
+  skrzynka.replaceChildren(...d.czesci.map((c, i) => {
+    const nast = d.czesci[i + 1];
+    let klasa = "czesc " + c.rola;
+    if (nast && nast.doklej) klasa += " sklejona-prawo";
+    if (c.doklej) klasa += " sklejona-lewo";
+    return el("span", { className: klasa, textContent: c.tekst, title: { S: "podmiot", V: "orzeczenie", O: "dopełnienie" }[c.rola] });
+  }), el("span", { className: "znak", textContent: d.znak }));
+  if (!zmiana) skrzynka.querySelectorAll(".czesc").forEach(e => { e.style.animation = "none"; });
+  $("notatki").replaceChildren(...(d.notatki.length ? d.notatki : ["Zwykłe zdanie: nic niezwykłego."]).map(n => el("li", { textContent: n })));
+  rysujDrzewo(d.drzewo);
+}
+
+function rysujDrzewo(korzen) {
+  const SVG = "http://www.w3.org/2000/svg", X = 76, Y = 62;
+  let szerokosc = 0;
+  (function uloz(n, poziom) {
+    n.y = poziom * Y + 20;
+    if (!n.dzieci.length) {
+      // Liść dostaje tyle miejsca, ile zajmuje jego słowo.
+      const w = Math.max(X, n.slowo.length * 10 + 14);
+      n.x = szerokosc + w / 2;
+      szerokosc += w;
+      return;
+    }
+    n.dzieci.forEach(d => uloz(d, poziom + 1));
+    n.x = (n.dzieci[0].x + n.dzieci[n.dzieci.length - 1].x) / 2;
+  })(korzen, 0);
+  const svg = document.createElementNS(SVG, "svg");
+  let dol = 0;
+  const dodaj = (tag, a, tekst) => {
+    const e = document.createElementNS(SVG, tag);
+    for (const k in a) e.setAttribute(k, a[k]);
+    if (tekst) e.textContent = tekst;
+    svg.append(e);
+  };
+  (function krawedzie(n) {
+    n.dzieci.forEach(d => { dodaj("line", { x1: n.x, y1: n.y + 6, x2: d.x, y2: d.y - 15 }); krawedzie(d); });
+  })(korzen);
+  (function wezly(n) {
+    dodaj("text", { x: n.x, y: n.y, "text-anchor": "middle" }, n.etykieta);
+    dol = Math.max(dol, n.y);
+    if (n.slowo) { dodaj("text", { x: n.x, y: n.y + 22, "text-anchor": "middle", class: "slowo" }, n.slowo); dol = Math.max(dol, n.y + 22); }
+    n.dzieci.forEach(wezly);
+  })(korzen);
+  const szer = Math.max(szerokosc, X), wys = dol + 12;
+  svg.setAttribute("viewBox", `0 0 ${szer} ${wys}`);
+  svg.setAttribute("width", szer);
+  svg.setAttribute("height", wys);
+  svg.setAttribute("role", "img");
+  svg.setAttribute("aria-label", "Drzewo składniowe zdania");
+  $("drzewo").replaceChildren(svg);
+}
+
+const los = a => a[Math.floor(Math.random() * a.length)];
+
+function losujFraze(f, rola) {
+  f.typ = Math.random() < .75 ? "fraza" : "zaimek";
+  f.rzeczownik = los(slownik.rzeczowniki).slowo;
+  f.przymiotnik = Math.random() < .55 ? los(slownik.przymiotniki).slowo : "";
+  f.pozycja = Math.random() < .2 ? "przed" : "po";
+  f.liczba = los(["poj", "mn"]);
+  f.okreslnik = los(["okreslony", "okreslony", "nieokreslony", "dzierzawczy", "wskazujacy"]);
+  f.wlasciciel = los(WLASCICIELE)[0];
+  f.wskazujacy = los(["questo", "quello"]);
+  f.osoba = los([1, 2, 3]);
+  f.rodzaj = los(["m", "f"]);
+  if (rola === "S") f.opusc = Math.random() < .3;
+}
+
+function losuj() {
+  losujFraze(stan.S, "S");
+  losujFraze(stan.O, "O");
+  stan.V.typ = los(["p", "p", "n", "z"]);
+  stan.V.czasownik = los(slownik.czasowniki.filter(c => c.typ === stan.V.typ)).slowo;
+  stan.V.czas = los(Object.keys(slownik.czasy));
+  stan.V.forma = los(["twierdzaca", "twierdzaca", "pytajaca", "przeczaca", "rozkazujaca"]);
+  stan.V.przeczenie = stan.V.forma === "rozkazujaca" && Math.random() < .3;
+  rysuj();
+}
+
+$("zakaz").addEventListener("change", e => { stan.V.przeczenie = e.target.checked; rysuj(); });
+$("czasownik").addEventListener("change", e => { stan.V.czasownik = e.target.value; rysuj(); });
+$("czas").addEventListener("change", e => { stan.V.czas = e.target.value; rysuj(); });
+$("losuj").addEventListener("click", losuj);
+$("kopiuj").addEventListener("click", async e => {
+  await navigator.clipboard.writeText(ostatnie);
+  e.target.textContent = "Skopiowane";
+  setTimeout(() => { e.target.textContent = "Kopiuj"; }, 1200);
+});
+$("mow").addEventListener("click", () => {
+  const glos = new SpeechSynthesisUtterance(ostatnie);
+  glos.lang = "it-IT";
+  speechSynthesis.cancel();
+  speechSynthesis.speak(glos);
+});
+$("zapamietaj").addEventListener("click", () => {
+  const tekst = ostatnie;
+  const przycisk = el("button", { textContent: tekst, title: "Przeczytaj" });
+  przycisk.addEventListener("click", () => {
+    const glos = new SpeechSynthesisUtterance(tekst);
+    glos.lang = "it-IT";
+    speechSynthesis.speak(glos);
+  });
+  $("historia").prepend(el("li", {}, przycisk));
+});
+
+(async function start() {
+  slownik = await (await fetch("/api/slownik")).json();
+  $("czas").append(...Object.entries(slownik.czasy).map(([k, t]) => el("option", { value: k, textContent: t })));
+  rysuj();
+})();
+</script>
+</body>
+</html>

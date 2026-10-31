@@ -3,11 +3,12 @@
 Projekt z Przetwarzania języka naturalnego (AGH). Filip Sobala, Dawid Sanocki.
 
 ## Co robimy
-3 etapy, każdy na tym samym korpusie. Na koniec sprawozdanie.
+Etapy 1-3 na tym samym korpusie, etap 4 to generator zdań z interfejsem. Na koniec sprawozdanie.
 
 1. **Etap 1:** korpus po włosku (min. 100 tys. słów), oczyszczony.
 2. **Etap 2:** częstość liter, entropia, kod Huffmana.
 3. **Etap 3:** częstość słów, prawo Zipfa, słowa na 90% tekstu, rdzeń języka.
+4. **Etap 4:** generator struktur syntaktycznych SVO po włosku.
 
 ## Gdzie co jest
 - `data/raw/`: surowa książka
@@ -34,3 +35,9 @@ Projekt z Przetwarzania języka naturalnego (AGH). Filip Sobala, Dawid Sanocki.
 2. `python src/etap3_slowa.py` (potrzebuje korpusów z etapu 2).
 3. Liczymy częstość słów, dopasowujemy prawo Zipfa (`f = C / r^s`), liczymy, ile słów daje 90% tekstu, i wyznaczamy rdzeń: 100 słów z największą liczbą różnych sąsiadów w grafie (krawędź = słowa stoją obok siebie w tekście).
 4. Obie wersje apostrofu. Wyniki: `report/etap3/<wariant>/wyniki.md` i `zipf.png`, porównanie: `report/etap3/README.md`.
+
+## Etap 4: jak
+1. `python src/etap4_generator.py` (bez dodatkowych pakietów, otwiera przeglądarkę).
+2. Użytkownik wybiera po kolei S, V i O, a zdanie, drzewo składniowe i użyte reguły zmieniają się na żywo.
+3. Słownik: `src/etap4_slownik.py` (108 rzeczowników, 106 przymiotników, 114 czasowników), gramatyka: `src/etap4_gramatyka.py`, interfejs: `src/etap4_ui.html`.
+4. Testy: `python src/etap4_test.py`. Opis: `report/etap4/README.md`.
