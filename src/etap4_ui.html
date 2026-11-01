@@ -120,8 +120,8 @@ li { margin-bottom: 5px; }
   <div id="zdanie" aria-live="polite"></div>
   <div id="blad" role="alert" hidden></div>
   <div class="przyciski">
-    <button class="glowny" id="losuj">🎲 Losuj zdanie</button>
-    <button id="mow">🔊 Przeczytaj</button>
+    <button class="glowny" id="losuj">Losuj zdanie</button>
+    <button id="mow">Przeczytaj</button>
     <button id="kopiuj">Kopiuj</button>
     <button id="zapamietaj">Zapisz w historii</button>
   </div>
@@ -198,7 +198,7 @@ function pole(tytul, zawartosc) {
 
 function tabelaOsob(rola, f, dozwolone) {
   const komorka = (osoba, liczba, rodzaj, tekst) => {
-    const wybrana = +f.osoba === osoba && f.liczba === liczba && (osoba < 3 || liczba === "mn" || f.rodzaj === rodzaj);
+    const wybrana = +f.osoba === osoba && f.liczba === liczba && (osoba < 3 || f.rodzaj === rodzaj);
     const input = el("input", { type: "radio", name: "os-" + rola, checked: wybrana, disabled: !dozwolone(osoba, liczba) });
     input.setAttribute("aria-label", tekst);
     input.addEventListener("change", () => {
@@ -208,15 +208,12 @@ function tabelaOsob(rola, f, dozwolone) {
     });
     return el("td", {}, el("label", {}, input, el("span", { textContent: tekst })));
   };
-  const nijaki = el("input", { type: "radio", disabled: true });
-  nijaki.setAttribute("aria-label", "rodzaj nijaki, nie istnieje");
   const tabela = el("table", { className: "osoby" },
     el("tr", {}, el("th"), el("th", { textContent: "l. poj." }), el("th", { textContent: "l. mn." })),
     el("tr", {}, el("th", { textContent: "os. 1" }), komorka(1, "poj", null, rola === "O" ? "mi" : "io"), komorka(1, "mn", null, rola === "O" ? "ci" : "noi")),
     el("tr", {}, el("th", { textContent: "os. 2" }), komorka(2, "poj", null, rola === "O" ? "ti" : "tu"), komorka(2, "mn", null, rola === "O" ? "vi" : "voi")),
     el("tr", {}, el("th", { textContent: "os. 3 r.m." }), komorka(3, "poj", "m", rola === "O" ? "lo" : "lui"), komorka(3, "mn", "m", rola === "O" ? "li" : "loro")),
     el("tr", {}, el("th", { textContent: "os. 3 r.ż." }), komorka(3, "poj", "f", rola === "O" ? "la" : "lei"), komorka(3, "mn", "f", rola === "O" ? "le" : "loro")),
-    el("tr", {}, el("th", { textContent: "os. 3 r.n." }), el("td", {}, el("label", { title: "Włoski nie ma rodzaju nijakiego" }, nijaki, el("span", { textContent: "—" }))), el("td", {})),
   );
   return pole("Osoba i liczba", tabela);
 }
@@ -245,7 +242,8 @@ function panelFrazy(rola, f, rozkaz) {
     if (f.przymiotnik) {
       elementy.push(pole("Miejsce przymiotnika", segment("poz-" + rola, [["po", "po rzeczowniku"], ["przed", "przed"]], f.pozycja, k => { f.pozycja = k; rysuj(); })));
     }
-    elementy.push(pole("Określnik", lista(OKRESLNIKI, f.okreslnik, v => { f.okreslnik = v; rysuj(); }, "Określnik")));
+    const okreslniki = rola === "S" ? OKRESLNIKI.filter(([k]) => k !== "brak") : OKRESLNIKI;
+    elementy.push(pole("Określnik", lista(okreslniki, f.okreslnik, v => { f.okreslnik = v; rysuj(); }, "Określnik")));
     if (f.okreslnik === "dzierzawczy") {
       elementy.push(pole("Czyj?", lista(WLASCICIELE, f.wlasciciel, v => { f.wlasciciel = v; rysuj(); }, "Czyj")));
     }
@@ -281,6 +279,7 @@ async function rysuj() {
   czas.replaceChildren(...slownik.czasowniki.filter(c => c.typ === v.typ).map(c => el("option", { value: c.slowo, textContent: `${c.slowo} · ${c.pl}` })));
   czas.value = v.czasownik;
   segmentWypelnij($("forma"), "forma", Object.entries(slownik.formy), v.forma, k => { v.forma = k; if (k !== "rozkazujaca") v.przeczenie = false; rysuj(); });
+  $("czas").value = v.czas;
   $("czas-pole").hidden = rozkaz;
   $("zakaz-pole").hidden = !rozkaz;
   $("zakaz").checked = v.przeczenie;

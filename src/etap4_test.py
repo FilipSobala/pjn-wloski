@@ -56,9 +56,13 @@ class FrazaRzeczownikowa(unittest.TestCase):
             (fraza("ragazzo", "nieokreslony", "mn"), "Dei ragazzi dormono."),
             (fraza("uomo", "nieokreslony", "mn"), "Degli uomini dormono."),
             (fraza("donna", "nieokreslony", "mn"), "Delle donne dormono."),
-            (fraza("cane", "brak", "mn"), "Cani dormono."),
         ]:
             self.assertEqual(zdanie(f, "dormire"), oczekiwane)
+
+    def test_bez_okreslnika(self):
+        with self.assertRaises(ValueError):
+            zdanie(fraza("cane", "brak", "mn"), "dormire")
+        self.assertEqual(zdanie(zaimek(1), "mangiare", fraza("pane", "brak")), "Io mangio pane.")
 
     def test_wskazujace(self):
         for f, oczekiwane in [
@@ -279,7 +283,7 @@ class Calosc(unittest.TestCase):
             self.assertTrue(zdanie(tu, c["slowo"], o, forma="rozkazujaca"))
         for r in d["rzeczowniki"]:
             for liczba in ("poj", "mn"):
-                for okr in ("okreslony", "nieokreslony", "brak"):
+                for okr in ("okreslony", "nieokreslony"):
                     self.assertTrue(zdanie(fraza(r["slowo"], okr, liczba), "dormire"))
 
     def test_drzewo_zawiera_slowa(self):

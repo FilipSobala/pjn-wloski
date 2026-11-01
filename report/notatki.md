@@ -21,3 +21,9 @@
 - **Rdzeń:** liczymy go jako 100 słów z największą liczbą różnych sąsiadów (słowa stojące obok siebie w tekście). Czy chodziło o to, czy o inną miarę (np. liczbę wszystkich połączeń z powtórzeniami)?
 - **Granice zdań:** korpus nie ma interpunkcji, więc graf łączy też ostatnie słowo zdania z pierwszym słowem następnego.
 - **Skróty z apostrofem:** w wersji `apostrof_usuniety` w rdzeniu są `l`, `d`, `s`. To jeden z powodów, żeby zdecydować, co robić z apostrofem.
+
+# Etap 4: pytania do prowadzącego
+
+- **Korpus:** generator ma własny słownik i nie korzysta z korpusu z etapu 1. Czy tak może zostać?
+- **Pytania:** zdanie pytające różni się tylko znakiem zapytania (`Il ragazzo mangia la mela?`), bo włoski nie wymaga inwersji. Czy to wystarczy?
+- **Forma grzecznościowa:** tryb rozkazujący ma tylko `tu`, `noi`, `voi`. Czy dodać `Lei` i `Loro`?

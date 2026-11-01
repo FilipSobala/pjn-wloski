@@ -5,7 +5,7 @@ Zadanie: program, w którym użytkownik buduje poprawne składniowo zdanie SVO (
 ## Co można wybrać
 
 - **S i O:** fraza rzeczownikowa (rzeczownik, przymiotnik przed nim lub po nim, liczba, określnik) albo zaimek osobowy (osoba, liczba, rodzaj).
-- **Określnik:** rodzajnik określony, nieokreślony, zaimek dzierżawczy, wskazujący albo brak.
+- **Określnik:** rodzajnik określony, nieokreślony, zaimek dzierżawczy, wskazujący. W dopełnieniu można go pominąć (`mangio pane`), w podmiocie nie.
 - **V:** czasownik przechodni, nieprzechodni lub zwrotny. Dopełnienie jest tylko przy przechodnim.
 - **Czas:** presente, passato prossimo, imperfetto, futuro semplice, condizionale.
 - **Forma:** twierdząca, przecząca, pytająca, rozkazująca.
@@ -23,6 +23,8 @@ Zadanie: program, w którym użytkownik buduje poprawne składniowo zdanie SVO (
 ## Ograniczenia
 
 - Generator sprawdza składnię, nie sens: „Il pane rideva.” jest poprawne składniowo.
+- Etap 4 nie korzysta z korpusu, więc warianty apostrofu z etapów 2 i 3 tu nie mają znaczenia. Apostrof pojawia się tylko w zdaniach (`l'uomo`, `un'amica`, `quest'uomo`, `l'ho vista`, `fa'`).
+- Generator nie sprawdza, czy rzeczownik bez określnika w dopełnieniu jest policzalny (`Io vedo mela.`), pokazuje tylko uwagę.
 - Szyk jest tylko SVO. Pytanie różni się od zdania oznajmującego znakiem zapytania, tak jak w mówionym włoskim intonacją.
 - Rozkaźnik dla `Lei` i `Loro` (forma grzecznościowa) nie jest obsługiwany.
 - W słowniku nie ma `essere` ani czasowników modalnych, bo nie pasują do schematu SVO.

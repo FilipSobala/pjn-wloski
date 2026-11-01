@@ -106,7 +106,7 @@ def rodzajnik_okreslony(nastepne, rodzaj, liczba):
 def rodzajnik_nieokreslony(nastepne, rodzaj, liczba):
     if liczba == "mn":
         # W l.mn. rolę rodzajnika nieokreślonego pełni di + rodzajnik.
-        return {"il": "", "i": "dei", "gli": "degli", "le": "delle"}[
+        return {"i": "dei", "gli": "degli", "le": "delle"}[
             rodzajnik_okreslony(nastepne, rodzaj, "mn")
         ]
     if rodzaj == "f":
@@ -291,6 +291,8 @@ def _podmiot(wybor, rozkaz, notatki):
     if p.get("typ") == "fraza":
         if rozkaz:
             raise ValueError("Tryb rozkazujący wymaga zaimka: tu, noi albo voi.")
+        if p.get("okreslnik") == "brak":
+            raise ValueError("Podmiot przed czasownikiem musi mieć określnik.")
         tokeny, cechy = fraza_rzeczownikowa(p, notatki)
         return cechy, tokeny
     osoba, liczba, rodzaj = int(p.get("osoba", 1)), p.get("liczba", "poj"), p.get("rodzaj", "m")
@@ -310,6 +312,8 @@ def _dopelnienie(wybor, cechy_s, notatki):
     """Zwraca (tokeny frazy, klityka, cechy, czy_zwrotne)."""
     o = wybor.get("dopelnienie") or {}
     if o.get("typ") == "fraza":
+        if o.get("okreslnik") == "brak":
+            notatki.append("Bez określnika można tylko przy rzeczownikach niepoliczalnych i w l.mn. (mangio pane).")
         tokeny, cechy = fraza_rzeczownikowa(o, notatki)
         return tokeny, None, cechy, False
     osoba, liczba, rodzaj = int(o.get("osoba", 3)), o.get("liczba", "poj"), o.get("rodzaj", "m")
@@ -352,8 +356,6 @@ def generuj(wybor):
     forma = orz.get("forma", "twierdzaca")
     czas = orz.get("czas", "presente")
     rozkaz = forma == "rozkazujaca"
-    if rozkaz:
-        czas = "imperativo"
 
     cechy_s, tokeny_s = _podmiot(wybor, rozkaz, notatki)
     osoba, liczba, rodzaj = cechy_s
