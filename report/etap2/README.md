@@ -6,7 +6,7 @@ Zadanie: ustalić alfabet włoski, oczyścić tekst do liter i spacji, policzyć
 
 - **Alfabet:** 21 liter włoskich (a b c d e f g h i l m n o p q r s t u v z) + spacja = 22 symbole. Litery j, k, w, x, y są obce (Wikipedia), słowa z nimi usuwamy.
 - **Akcenty:** `è`, `à`, `ò`... to w alfabecie włoskim te same litery z akcentem, więc zamieniamy je na bazowe (`è` -> `e`).
-- **Apostrof:** nie jest literą, więc nie liczymy go. Dwie wersje do decyzji prowadzącego, każda w osobnym folderze:
+- **Apostrof:** nie jest literą, więc nie liczymy go. Dwie wersje, każda w osobnym folderze; główna to `apostrof_usuniety`:
   - `apostrof_usuniety/`: `l'` -> `l`,
   - `bez_slow_z_apostrofem/`: słowa z apostrofem usunięte.
 

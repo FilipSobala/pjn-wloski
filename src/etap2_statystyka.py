@@ -1,6 +1,6 @@
 """Etap 2: częstość liter, entropia i kod Huffmana dla korpusu.
 
-Dwa warianty obsługi apostrofu (do decyzji prowadzącego):
+Dwa warianty obsługi apostrofu (główny: apostrof_usuniety, drugi do porównania):
 - apostrof_usuniety: l' -> l (słowo zostaje, znika tylko apostrof),
 - bez_slow_z_apostrofem: słowa z apostrofem wypadają w całości.
 """

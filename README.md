@@ -18,7 +18,7 @@ Etapy 1-3 na tym samym korpusie, etap 4 to generator zdań z interfejsem. Na kon
 - `data/etap5/`: kolokacje VO, wybrane czasowniki i rzeczowniki, macierz 1000 x 100
 - `dodatkowe/`: rzeczy ponad wytyczne (wersja SOM na dużym korpusie)
 - `src/`: skrypty, jeden na etap
-- `report/`: wyniki etapów (`report/etap2/`, `report/etap3/`, `report/etap4/`, `report/etap5/`), wątpliwości i pytania do prowadzącego (`report/notatki.md`)
+- `report/`: wyniki etapów (`report/etap2/`, `report/etap3/`, `report/etap4/`, `report/etap5/`), decyzje projektowe (`report/notatki.md`)
 
 ## Etap 1: jak
 1. Książka z Project Gutenberg do `data/raw/`.
@@ -28,7 +28,7 @@ Etapy 1-3 na tym samym korpusie, etap 4 to generator zdań z interfejsem. Na kon
 ## Etap 2: jak
 1. `python src/etap2_statystyka.py`
 2. Alfabet: 21 liter włoskich + spacja. Akcenty zamieniamy na litery bazowe (è -> e), słowa z innymi znakami (j, k, w, x, y, æ...) usuwamy.
-3. Apostrof: dwa warianty, do decyzji prowadzącego:
+3. Apostrof: dwa warianty, główny to `apostrof_usuniety` (uzasadnienie w `report/notatki.md`):
    - `apostrof_usuniety`: `l'` -> `l`,
    - `bez_slow_z_apostrofem`: takie słowa wypadają.
 4. Wyniki: `report/etap2/<wariant>/wyniki.md` (częstość, entropia, kody Huffmana, wnioski), porównanie wersji: `report/etap2/README.md`.

@@ -4,7 +4,7 @@ Zadanie: policzyć częstość słów, sprawdzić prawo Zipfa, policzyć, ile s�
 
 ## Jak liczymy
 
-- **Korpus:** ten sam co w etapie 2 (`data/etap2/<wersja>/korpus.txt`), obie wersje apostrofu.
+- **Korpus:** ten sam co w etapie 2 (`data/etap2/<wersja>/korpus.txt`), obie wersje apostrofu; główna to `apostrof_usuniety`.
 - **Zipf:** sortujemy słowa od najczęstszego (ranga 1) i dopasowujemy prostą w skali log-log: `f = C / r^s`. Zipf mówi, że s jest bliskie 1.
 - **90%:** ile najczęstszych słów razem daje 90% wszystkich wystąpień.
 - **Rdzeń:** graf, w którym dwa słowa są połączone, jeśli choć raz stoją obok siebie w tekście. Rdzeń to 100 słów z największą liczbą różnych sąsiadów.
