@@ -1,15 +1,15 @@
 """Etap 5, krok 3: sieć Kohonena (SOM) grupująca rzeczowniki według par VO.
 
-Wejście: data/etap5/macierz_vo.tsv (1000 rzeczowników x 100 czasowników, liczba par VO).
+Wejście: dodatkowe/som_duzy_korpus/data/macierz_vo.tsv (1000 rzeczowników x 100 czasowników, liczba par VO).
 Sieć: 50 neuronów na siatce 5 x 10, sąsiedztwo gaussowskie, uczenie online.
 
 Przygotowanie wektorów: log(1 + liczba), potem normalizacja do długości 1. Bez tego
 częste rzeczowniki (casa, mano) miałyby długie wektory i sieć grupowałaby je według
 częstości, a nie według tego, z jakimi czasownikami występują.
 
-Wynik: report/etap5/klastry.md, przypisania.tsv, mapa.png, umatrix.png.
+Wynik: dodatkowe/som_duzy_korpus/report/klastry.md, przypisania.tsv, mapa.png, umatrix.png.
 
-python src/etap5_kohonen.py
+python dodatkowe/som_duzy_korpus/src/etap5_kohonen.py
 """
 from pathlib import Path
 
@@ -19,8 +19,8 @@ import numpy as np
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-MACIERZ = Path("data/etap5/macierz_vo.tsv")
-RAPORT = Path("report/etap5")
+MACIERZ = Path("dodatkowe/som_duzy_korpus/data/macierz_vo.tsv")
+RAPORT = Path("dodatkowe/som_duzy_korpus/report")
 WIERSZE, KOLUMNY = 5, 10  # 50 neuronów
 EPOKI = 200
 ZIARNO = 2026
@@ -154,7 +154,7 @@ def main():
     linie = [
         "# Etap 5: klastry sieci Kohonena",
         "",
-        "Plik generuje `src/etap5_kohonen.py`, nie edytować ręcznie. Analiza: `analiza.md`.",
+        "Plik generuje `dodatkowe/som_duzy_korpus/src/etap5_kohonen.py`, nie edytować ręcznie. Analiza: `analiza.md`.",
         "",
         f"- Rzeczowników: {len(rzeczowniki)}, czasowników (wymiar wektora): {len(czasowniki)}",
         f"- Neuronów: {WIERSZE * KOLUMNY} (siatka {WIERSZE} x {KOLUMNY}), epok: {EPOKI}, ziarno: {ZIARNO}",

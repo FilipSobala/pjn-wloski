@@ -1,17 +1,17 @@
 """Etap 5, krok 2: pary VO (czasownik + dopełnienie bliższe) i macierz 1000 x 100.
 
-Korpus z etapu 5 (data/etap5/raw) analizujemy parserem zależnościowym spaCy
+Korpus z etapu 5 (dodatkowe/som_duzy_korpus/data/raw) analizujemy parserem zależnościowym spaCy
 (model it_core_news_md). Para VO to czasownik i rzeczownik, który jest jego
 dopełnieniem bliższym (relacja `obj`), np. „mangiò la mela” -> (mangiare, mela).
 Rzeczowniki połączone spójnikiem z dopełnieniem też liczymy („pane e vino”).
 
 Wynik:
-- data/etap5/pary_vo.tsv: wszystkie pary występujące co najmniej 2 razy,
-- data/etap5/czasowniki.tsv: 100 czasowników przechodnich z największą liczbą dopełnień,
-- data/etap5/rzeczowniki.tsv: 1000 rzeczowników najczęściej będących ich dopełnieniem,
-- data/etap5/macierz_vo.tsv: wektory 1000 rzeczowników x 100 czasowników (liczba par VO).
+- dodatkowe/som_duzy_korpus/data/pary_vo.tsv: wszystkie pary występujące co najmniej 2 razy,
+- dodatkowe/som_duzy_korpus/data/czasowniki.tsv: 100 czasowników przechodnich z największą liczbą dopełnień,
+- dodatkowe/som_duzy_korpus/data/rzeczowniki.tsv: 1000 rzeczowników najczęściej będących ich dopełnieniem,
+- dodatkowe/som_duzy_korpus/data/macierz_vo.tsv: wektory 1000 rzeczowników x 100 czasowników (liczba par VO).
 
-python src/etap5_vo.py
+python dodatkowe/som_duzy_korpus/src/etap5_vo.py
 """
 import re
 from collections import Counter
@@ -19,8 +19,8 @@ from pathlib import Path
 
 import spacy
 
-RAW = Path("data/etap5/raw")
-DANE = Path("data/etap5")
+RAW = Path("dodatkowe/som_duzy_korpus/data/raw")
+DANE = Path("dodatkowe/som_duzy_korpus/data")
 LICZBA_CZASOWNIKOW = 100
 LICZBA_RZECZOWNIKOW = 1000
 

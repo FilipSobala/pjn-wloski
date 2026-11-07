@@ -1,18 +1,18 @@
-# Etap 5: analiza klastrów sieci Kohonena
+# Dodatkowo: analiza klastrów sieci SOM (duży korpus)
 
 Zadanie: klasyfikator semantyczny rzeczowników oparty na sieci Kohonena. 1000 rzeczowników, każdy opisany wektorem 100 liczb: ile razy wystąpił jako dopełnienie bliższe każdego ze 100 czasowników przechodnich (frazy VO). Sieć ma 50 neuronów. Sprawdzamy, czy klastry tworzą pola semantyczne, ile ich jest i czy są neurony, które się niczego nie nauczyły.
 
 ## Dane
 
-- Korpus: 244 książki prozy włoskiej z Project Gutenberg (głównie XIX i początek XX wieku), 15 mln słów, 17,7 mln tokenów (`data/etap5/zrodla.tsv`).
+- Korpus: 244 książki prozy włoskiej z Project Gutenberg (głównie XIX i początek XX wieku), 15 mln słów, 17,7 mln tokenów (`dodatkowe/som_duzy_korpus/data/zrodla.tsv`).
 - Parser zależnościowy spaCy `it_core_news_md`: 462 350 par VO, 210 813 różnych par.
-- 100 czasowników przechodnich z największą liczbą dopełnień (`data/etap5/czasowniki.tsv`). Pominęliśmy czasowniki posiłkowe i modalne (`essere`, `avere`, `stare`, `potere`, `dovere`, `volere`) oraz „lekkie” `fare`, bo ich dopełnienie mało mówi o znaczeniu rzeczownika (`avere paura`, `fare visita`). Pominęliśmy też czasowniki nieprzechodnie, które parser czasem błędnie łączy z dopełnieniem (`parere`, `andare`, `cadere`...).
-- 1000 rzeczowników najczęściej będących dopełnieniem tych czasowników (`data/etap5/rzeczowniki.tsv`). Najrzadszy (`odio`) ma 31 par VO.
-- Macierz 1000 x 100: `data/etap5/macierz_vo.tsv` (121 705 par).
+- 100 czasowników przechodnich z największą liczbą dopełnień (`dodatkowe/som_duzy_korpus/data/czasowniki.tsv`). Pominęliśmy czasowniki posiłkowe i modalne (`essere`, `avere`, `stare`, `potere`, `dovere`, `volere`) oraz „lekkie” `fare`, bo ich dopełnienie mało mówi o znaczeniu rzeczownika (`avere paura`, `fare visita`). Pominęliśmy też czasowniki nieprzechodnie, które parser czasem błędnie łączy z dopełnieniem (`parere`, `andare`, `cadere`...).
+- 1000 rzeczowników najczęściej będących dopełnieniem tych czasowników (`dodatkowe/som_duzy_korpus/data/rzeczowniki.tsv`). Najrzadszy (`odio`) ma 31 par VO.
+- Macierz 1000 x 100: `dodatkowe/som_duzy_korpus/data/macierz_vo.tsv` (121 705 par).
 
 ## Sieć
 
-- 50 neuronów na siatce 5 x 10, sąsiedztwo gaussowskie, uczenie online przez 200 epok, współczynnik uczenia od 0,5 do 0,01, promień sąsiedztwa od 4 do 0,5 (`src/etap5_kohonen.py`, własna implementacja w numpy).
+- 50 neuronów na siatce 5 x 10, sąsiedztwo gaussowskie, uczenie online przez 200 epok, współczynnik uczenia od 0,5 do 0,01, promień sąsiedztwa od 4 do 0,5 (`dodatkowe/som_duzy_korpus/src/etap5_kohonen.py`, własna implementacja w numpy).
 - Wektor wejściowy: `log(1 + liczba)`, znormalizowany do długości 1. Bez normalizacji częste rzeczowniki (`mano`, `occhio`) miałyby wielokrotnie dłuższe wektory od rzadkich i sieć grupowałaby je według częstości, a nie według czasowników, z którymi występują.
 - Błąd kwantyzacji spadł z 1,254 (losowe wagi) do 0,672. Błąd topograficzny: 10,1% (dla 9 na 10 rzeczowników dwa najbliższe neurony sąsiadują na siatce).
 
@@ -130,7 +130,7 @@ Pola podobne leżą obok siebie na mapie: ludzie w lewym górnym rogu (#2, #3, #
 
 ```
 pip install -r requirements.txt
-python src/etap5_korpus.py    # pobiera książki (ok. 15 mln słów) do data/etap5/raw
-python src/etap5_vo.py        # parser, pary VO, macierz 1000 x 100 (kilka minut)
-python src/etap5_kohonen.py   # sieć Kohonena i wyniki w report/etap5
+python dodatkowe/som_duzy_korpus/src/etap5_korpus.py    # pobiera książki (ok. 15 mln słów) do dodatkowe/som_duzy_korpus/data/raw
+python dodatkowe/som_duzy_korpus/src/etap5_vo.py        # parser, pary VO, macierz 1000 x 100 (kilka minut)
+python dodatkowe/som_duzy_korpus/src/etap5_kohonen.py   # sieć Kohonena i wyniki w dodatkowe/som_duzy_korpus/report
 ```

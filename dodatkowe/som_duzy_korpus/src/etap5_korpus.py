@@ -2,9 +2,9 @@
 
 Sieć Kohonena potrzebuje liczby wystąpień par czasownik-dopełnienie dla 1000 rzeczowników,
 a jedna książka (etap 1) daje ich za mało. Lista książek pochodzi z oficjalnego katalogu Project Gutenberg. Pobieramy prozę XIX i początku XX wieku
-wybranych autorów. Lista pobranych książek trafia do data/etap5/zrodla.tsv.
+wybranych autorów. Lista pobranych książek trafia do dodatkowe/som_duzy_korpus/data/zrodla.tsv.
 
-python src/etap5_korpus.py
+python dodatkowe/som_duzy_korpus/src/etap5_korpus.py
 """
 import csv
 import re
@@ -12,8 +12,8 @@ import time
 import urllib.request
 from pathlib import Path
 
-FOLDER = Path("data/etap5/raw")
-ZRODLA = Path("data/etap5/zrodla.tsv")
+FOLDER = Path("dodatkowe/som_duzy_korpus/data/raw")
+ZRODLA = Path("dodatkowe/som_duzy_korpus/data/zrodla.tsv")
 CEL_SLOW = 15_000_000
 
 AUTORZY = [

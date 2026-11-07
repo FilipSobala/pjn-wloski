@@ -1,6 +1,6 @@
 # Etap 5: klastry sieci Kohonena
 
-Plik generuje `src/etap5_kohonen.py`, nie edytować ręcznie. Analiza: `analiza.md`.
+Plik generuje `dodatkowe/som_duzy_korpus/src/etap5_kohonen.py`, nie edytować ręcznie. Analiza: `analiza.md`.
 
 - Rzeczowników: 1000, czasowników (wymiar wektora): 100
 - Neuronów: 50 (siatka 5 x 10), epok: 200, ziarno: 2026
