@@ -1,0 +1,8 @@
+akapitow	2729
+tokenow	290839
+kolokacji_vo	6277
+roznych_kolokacji	4647
+rzeczownikow_kandydatow	1460
+kolokacji_w_macierzy	3765
+niezerowych_pol	2260
+rzeczownikow_z_jedna_kolokacja	407
