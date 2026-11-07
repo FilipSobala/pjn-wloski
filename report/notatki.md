@@ -29,3 +29,11 @@
 - **Forma grzecznościowa:** tryb rozkazujący ma tylko `tu`, `noi`, `voi`. Czy dodać `Lei` i `Loro`?
 - **Congiuntivo:** w zdaniu pojedynczym występuje tylko jako życzenie (`Che il ragazzo mangi la mela!`). Dodaliśmy go, bo zadanie mówi o wszystkich czasach. Czy tak może zostać?
 - **Strona bierna:** tworzymy ją z `essere`. Czy pokazywać też wariant z `venire` (`la mela viene mangiata`) jako osobną opcję?
+
+# Etap 5: pytania do prowadzącego
+
+- **Korpus:** do sieci Kohonena wzięliśmy większy korpus (244 książki, 15 mln słów), bo „I promessi sposi” dają za mało par VO dla 1000 rzeczowników. Etapy 1-3 zostają na pierwotnym korpusie. Czy tak może być?
+- **Czasowniki:** pominęliśmy `avere` i `fare` jako czasowniki „lekkie” (`avere paura`, `fare visita`). Czy je dołączyć?
+- **Wektory:** do uczenia bierzemy `log(1 + liczba)` i normalizujemy wektor do długości 1. Czy można, czy wektory mają być surowymi liczbami wystąpień?
+- **Siatka:** 50 neuronów ułożyliśmy w siatkę 5 x 10. Czy ma to być siatka, czy linia 50 neuronów?
+
