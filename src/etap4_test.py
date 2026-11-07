@@ -14,11 +14,21 @@ def zaimek(osoba, liczba="poj", rodzaj="m", opusc=False):
     return dict(typ="zaimek", osoba=osoba, liczba=liczba, rodzaj=rodzaj, opusc=opusc)
 
 
-def zdanie(s, v, o=None, czas="presente", forma="twierdzaca", przeczenie=False):
+def zdanie(s, v, o=None, czas="presente", forma="twierdzaca", przeczenie=False, strona="czynna"):
     return generuj({
         "podmiot": s, "dopelnienie": o,
-        "orzeczenie": dict(czasownik=v, czas=czas, forma=forma, przeczenie=przeczenie),
+        "orzeczenie": dict(czasownik=v, czas=czas, forma=forma, przeczenie=przeczenie, strona=strona),
     })["zdanie"]
+
+
+def odmiana(v, czas, o=None):
+    # Sześć form (io ... loro) z opuszczonym zaimkiem, bez partykuły i znaku.
+    formy = []
+    for liczba in ("poj", "mn"):
+        for os in (1, 2, 3):
+            slowa = zdanie(zaimek(os, liczba, opusc=True), v, o, czas).rstrip(".!").split()
+            formy.append(slowa[1 if czas.startswith("cong") else 0].lower())
+    return " ".join(formy)
 
 
 class Slownik(unittest.TestCase):
@@ -271,15 +281,137 @@ class DopelnienieZaimek(unittest.TestCase):
         self.assertEqual(zdanie(zaimek(1, rodzaj="f"), "vedere", zaimek(1), "passato"), "Io mi sono vista.")
 
 
+class NoweCzasy(unittest.TestCase):
+    def test_passato_remoto(self):
+        libro = fraza("libro")
+        for v, o, formy in [
+            ("mangiare", libro, "mangiai mangiasti mangiò mangiammo mangiaste mangiarono"),
+            ("vendere", libro, "vendei vendesti vendé vendemmo vendeste venderono"),
+            ("dormire", None, "dormii dormisti dormì dormimmo dormiste dormirono"),
+            ("leggere", libro, "lessi leggesti lesse leggemmo leggeste lessero"),
+            ("fare", libro, "feci facesti fece facemmo faceste fecero"),
+            ("dire", libro, "dissi dicesti disse dicemmo diceste dissero"),
+            ("avere", libro, "ebbi avesti ebbe avemmo aveste ebbero"),
+            ("dare", libro, "diedi desti diede demmo deste diedero"),
+            ("venire", None, "venni venisti venne venimmo veniste vennero"),
+            ("vedere", libro, "vidi vedesti vide vedemmo vedeste videro"),
+            ("nascere", None, "nacqui nascesti nacque nascemmo nasceste nacquero"),
+        ]:
+            self.assertEqual(odmiana(v, "remoto", o), formy)
+
+    def test_congiuntivo(self):
+        libro = fraza("libro")
+        for v, czas, o, formy in [
+            ("mangiare", "cong_presente", libro, "mangi mangi mangi mangiamo mangiate mangino"),
+            ("cercare", "cong_presente", libro, "cerchi cerchi cerchi cerchiamo cerchiate cerchino"),
+            ("leggere", "cong_presente", libro, "legga legga legga leggiamo leggiate leggano"),
+            ("capire", "cong_presente", libro, "capisca capisca capisca capiamo capiate capiscano"),
+            ("fare", "cong_presente", libro, "faccia faccia faccia facciamo facciate facciano"),
+            ("andare", "cong_presente", None, "vada vada vada andiamo andiate vadano"),
+            ("avere", "cong_presente", libro, "abbia abbia abbia abbiamo abbiate abbiano"),
+            ("mangiare", "cong_imperfetto", libro,
+             "mangiassi mangiassi mangiasse mangiassimo mangiaste mangiassero"),
+            ("fare", "cong_imperfetto", libro, "facessi facessi facesse facessimo faceste facessero"),
+            ("dare", "cong_imperfetto", libro, "dessi dessi desse dessimo deste dessero"),
+        ]:
+            self.assertEqual(odmiana(v, czas, o), formy)
+
+    def test_czasy_zlozone(self):
+        s, o, ja = fraza("ragazzo"), fraza("mela"), zaimek(1, rodzaj="f")
+        for czas, czynna, nieprzechodni in [
+            ("trapassato", "Il ragazzo aveva mangiato la mela.", "Io ero arrivata."),
+            ("trapassato_remoto", "Il ragazzo ebbe mangiato la mela.", "Io fui arrivata."),
+            ("futuro_anteriore", "Il ragazzo avrà mangiato la mela.", "Io sarò arrivata."),
+            ("condizionale_passato", "Il ragazzo avrebbe mangiato la mela.", "Io sarei arrivata."),
+            ("cong_passato", "Che il ragazzo abbia mangiato la mela!", "Che io sia arrivata!"),
+            ("cong_trapassato", "Magari il ragazzo avesse mangiato la mela!", "Magari io fossi arrivata!"),
+        ]:
+            self.assertEqual(zdanie(s, "mangiare", o, czas), czynna)
+            self.assertEqual(zdanie(ja, "arrivare", None, czas), nieprzechodni)
+
+    def test_congiuntivo_formy(self):
+        s, o = fraza("ragazzo"), fraza("mela")
+        self.assertEqual(zdanie(s, "mangiare", o, "cong_presente"), "Che il ragazzo mangi la mela!")
+        self.assertEqual(zdanie(s, "mangiare", o, "cong_presente", "przeczaca"), "Che il ragazzo non mangi la mela!")
+        self.assertEqual(zdanie(s, "mangiare", o, "cong_imperfetto", "pytajaca"), "Magari il ragazzo mangiasse la mela?")
+        self.assertEqual(zdanie(zaimek(3, rodzaj="f"), "lavarsi", None, "cong_presente"), "Che lei si lavi!")
+        self.assertEqual(zdanie(zaimek(1), "vedere", zaimek(3, rodzaj="f"), "trapassato_remoto"), "Io l'ebbi vista.")
+
+
+class StronaBierna(unittest.TestCase):
+    def test_czasy(self):
+        s, o = fraza("ragazzo"), fraza("mela")
+        for czas, oczekiwane in [
+            ("presente", "La mela è mangiata dal ragazzo."),
+            ("passato", "La mela è stata mangiata dal ragazzo."),
+            ("imperfetto", "La mela era mangiata dal ragazzo."),
+            ("trapassato", "La mela era stata mangiata dal ragazzo."),
+            ("remoto", "La mela fu mangiata dal ragazzo."),
+            ("trapassato_remoto", "La mela fu stata mangiata dal ragazzo."),
+            ("futuro", "La mela sarà mangiata dal ragazzo."),
+            ("futuro_anteriore", "La mela sarà stata mangiata dal ragazzo."),
+            ("condizionale", "La mela sarebbe mangiata dal ragazzo."),
+            ("condizionale_passato", "La mela sarebbe stata mangiata dal ragazzo."),
+            ("cong_presente", "Che la mela sia mangiata dal ragazzo!"),
+            ("cong_passato", "Che la mela sia stata mangiata dal ragazzo!"),
+            ("cong_imperfetto", "Magari la mela fosse mangiata dal ragazzo!"),
+            ("cong_trapassato", "Magari la mela fosse stata mangiata dal ragazzo!"),
+        ]:
+            self.assertEqual(zdanie(s, "mangiare", o, czas, strona="bierna"), oczekiwane)
+
+    def test_sprawca_i_zgoda(self):
+        for s, v, o, czas, forma, oczekiwane in [
+            (fraza("zio"), "vedere", fraza("libro", liczba="mn"), "presente", "twierdzaca", "I libri sono visti dallo zio."),
+            (fraza("uomo"), "leggere", fraza("lettera"), "presente", "twierdzaca", "La lettera è letta dall'uomo."),
+            (fraza("donna", liczba="mn"), "scrivere", fraza("lettera", liczba="mn"), "passato", "twierdzaca",
+             "Le lettere sono state scritte dalle donne."),
+            (fraza("amico", "nieokreslony"), "vedere", fraza("donna", "wskazujacy", wskazujacy="quello"),
+             "remoto", "twierdzaca", "Quella donna fu vista da un amico."),
+            (zaimek(1), "vedere", zaimek(3, "mn", "f"), "presente", "twierdzaca", "Loro sono viste da me."),
+            (zaimek(2), "amare", fraza("madre", "dzierzawczy", wlasciciel="io"), "presente", "twierdzaca",
+             "Mia madre è amata da te."),
+            (fraza("uomo", liczba="mn"), "vedere", zaimek(2, rodzaj="f"), "passato", "przeczaca",
+             "Tu non sei stata vista dagli uomini."),
+            (zaimek(1, opusc=True), "leggere", fraza("lettera"), "futuro", "pytajaca", "La lettera sarà letta?"),
+        ]:
+            self.assertEqual(zdanie(s, v, o, czas, forma, strona="bierna"), oczekiwane)
+
+    def test_rozkaz(self):
+        self.assertEqual(zdanie(fraza("studente"), "amare", zaimek(2), forma="rozkazujaca", strona="bierna"),
+                         "Sii amato dallo studente!")
+        self.assertEqual(zdanie(zaimek(1), "amare", zaimek(2, "mn"), forma="rozkazujaca", przeczenie=True,
+                                strona="bierna"), "Non siate amati da me!")
+        self.assertEqual(zdanie(zaimek(1), "amare", zaimek(2), forma="rozkazujaca", przeczenie=True,
+                                strona="bierna"), "Non essere amato da me!")
+        with self.assertRaises(ValueError):
+            zdanie(zaimek(1), "amare", fraza("mela"), forma="rozkazujaca", strona="bierna")
+
+    def test_tylko_przechodnie(self):
+        with self.assertRaises(ValueError):
+            zdanie(zaimek(1), "dormire", strona="bierna")
+        with self.assertRaises(ValueError):
+            zdanie(zaimek(1), "lavarsi", strona="bierna")
+
+    def test_drzewo(self):
+        w = generuj({
+            "podmiot": fraza("ragazzo"), "dopelnienie": fraza("mela"),
+            "orzeczenie": dict(czasownik="mangiare", czas="passato", strona="bierna"),
+        })
+        self.assertEqual([c["rola"] for c in w["czesci"]], ["O", "V", "V", "V", "S"])
+        self.assertEqual(w["drzewo"]["dzieci"][1]["dzieci"][-1]["etykieta"], "PP")
+
+
 class Calosc(unittest.TestCase):
     def test_kazde_slowo_generuje_zdanie(self):
         d = slownik()
         tu = zaimek(2)
         for c in d["czasowniki"]:
             o = fraza("libro") if c["typ"] == "p" else None
-            for czas in ("presente", "passato", "imperfetto", "futuro", "condizionale"):
+            for czas in d["czasy"]:
                 for forma in ("twierdzaca", "przeczaca", "pytajaca"):
                     self.assertTrue(zdanie(tu, c["slowo"], o, czas, forma))
+                    if c["typ"] == "p":
+                        self.assertTrue(zdanie(tu, c["slowo"], o, czas, forma, strona="bierna"))
             self.assertTrue(zdanie(tu, c["slowo"], o, forma="rozkazujaca"))
         for r in d["rzeczowniki"]:
             for liczba in ("poj", "mn"):

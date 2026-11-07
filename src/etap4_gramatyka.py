@@ -61,17 +61,61 @@ FUTURO_RDZEN = {
 IMPERFETTO_RDZEN = {"essere": "er", "fare": "face", "dire": "dice", "bere": "beve"}
 ROZKAZ_TU = {
     "andare": "va'", "fare": "fa'", "dare": "da'", "dire": "di'",
-    "avere": "abbi", "sapere": "sappi",
+    "avere": "abbi", "sapere": "sappi", "essere": "sii",
 }
-ROZKAZ_VOI = {"avere": "abbiate", "sapere": "sappiate"}
+ROZKAZ_VOI = {"avere": "abbiate", "sapere": "sappiate", "essere": "siate"}
+
+# Passato remoto: czasowniki "mocne" mają nieregularną 1. os. l.poj., 3. os. l.poj. i 3. os. l.mn.
+# (lessi, lesse, lessero), a pozostałe osoby regularne (leggesti, leggemmo, leggeste).
+REMOTO_MOCNE = {
+    "avere": "ebbi", "bere": "bevvi", "leggere": "lessi", "scrivere": "scrissi", "vedere": "vidi",
+    "chiudere": "chiusi", "prendere": "presi", "perdere": "persi", "conoscere": "conobbi",
+    "sapere": "seppi", "fare": "feci", "dire": "dissi", "dipingere": "dipinsi", "rompere": "ruppi",
+    "spingere": "spinsi", "vincere": "vinsi", "nascondere": "nascosi", "accendere": "accesi",
+    "spegnere": "spensi", "mettere": "misi", "scegliere": "scelsi", "venire": "venni",
+    "rimanere": "rimasi", "cadere": "caddi", "nascere": "nacqui", "ridere": "risi",
+    "sorridere": "sorrisi", "piangere": "piansi", "correre": "corsi", "muovere": "mossi",
+    "sedere": "sedetti",
+}
+REMOTO_PELNE = {
+    "essere": ("fui", "fosti", "fu", "fummo", "foste", "furono"),
+    "dare": ("diedi", "desti", "diede", "demmo", "deste", "diedero"),
+}
+CONG_PELNE = {
+    "essere": ("sia", "sia", "sia", "siamo", "siate", "siano"),
+    "avere": ("abbia", "abbia", "abbia", "abbiamo", "abbiate", "abbiano"),
+    "dare": ("dia", "dia", "dia", "diamo", "diate", "diano"),
+    "sapere": ("sappia", "sappia", "sappia", "sappiamo", "sappiate", "sappiano"),
+}
+CONG_IMPERFETTO_RDZEN = {"essere": "fo", "dare": "de"}
+
+# Czas złożony -> czas posiłkowego essere/avere (passato prossimo = presente + imiesłów).
+ZLOZONE = {
+    "passato": "presente", "trapassato": "imperfetto", "trapassato_remoto": "remoto",
+    "futuro_anteriore": "futuro", "condizionale_passato": "condizionale",
+    "cong_passato": "cong_presente", "cong_trapassato": "cong_imperfetto",
+}
+# da + rodzajnik określony = przyimek ściągnięty (dal ragazzo, dall'uomo).
+DA = {"il": "dal", "lo": "dallo", "l'": "dall'", "la": "dalla", "i": "dai", "gli": "dagli", "le": "dalle"}
+SPRAWCA = {"io": "me", "tu": "te"}
 
 CZASY = {
-    "presente": "presente (teraźniejszy)",
-    "passato": "passato prossimo (przeszły)",
-    "imperfetto": "imperfetto (przeszły niedokonany)",
-    "futuro": "futuro semplice (przyszły)",
-    "condizionale": "condizionale (tryb warunkowy)",
+    "presente": "indicativo · presente (teraźniejszy)",
+    "passato": "indicativo · passato prossimo (przeszły złożony)",
+    "imperfetto": "indicativo · imperfetto (przeszły niedokonany)",
+    "trapassato": "indicativo · trapassato prossimo (zaprzeszły)",
+    "remoto": "indicativo · passato remoto (przeszły dokonany)",
+    "trapassato_remoto": "indicativo · trapassato remoto (zaprzeszły dokonany)",
+    "futuro": "indicativo · futuro semplice (przyszły)",
+    "futuro_anteriore": "indicativo · futuro anteriore (przyszły uprzedni)",
+    "condizionale": "condizionale · presente (przypuszczający teraźniejszy)",
+    "condizionale_passato": "condizionale · passato (przypuszczający przeszły)",
+    "cong_presente": "congiuntivo · presente (łączący teraźniejszy)",
+    "cong_passato": "congiuntivo · passato (łączący przeszły)",
+    "cong_imperfetto": "congiuntivo · imperfetto (łączący niedokonany)",
+    "cong_trapassato": "congiuntivo · trapassato (łączący zaprzeszły)",
 }
+STRONY = {"czynna": "czynna", "bierna": "bierna"}
 FORMY = {
     "twierdzaca": "twierdząca", "przeczaca": "przecząca",
     "pytajaca": "pytająca", "rozkazujaca": "rozkazująca",
@@ -241,9 +285,47 @@ def _rdzen_futuro(inf, klasa):
     return _dolacz_are(inf[:-3], "er") if klasa == "are" else inf[:-1]
 
 
+def passato_remoto(inf, i):
+    if inf in REMOTO_PELNE:
+        return REMOTO_PELNE[inf][i]
+    if i in (1, 3, 4):
+        # tu, noi, voi: zawsze od tematu regularnego (mangia-sti, vende-mmo, face-ste).
+        return IMPERFETTO_RDZEN.get(inf, inf[:-2]) + {1: "sti", 3: "mmo", 4: "ste"}[i]
+    if inf in REMOTO_MOCNE:
+        mocny = REMOTO_MOCNE[inf]
+        return {0: mocny, 2: mocny[:-1] + "e", 5: mocny[:-1] + "ero"}[i]
+    koncowki = {"are": ("ai", "ò", "arono"), "ere": ("ei", "é", "erono"), "ire": ("ii", "ì", "irono")}
+    return inf[:-3] + koncowki[inf[-3:]][(0, 2, 5).index(i)]
+
+
+def cong_presente(inf, klasa, i):
+    if inf in CONG_PELNE:
+        return CONG_PELNE[inf][i]
+    if i == 3:
+        return presente(inf, klasa, 3)
+    if i == 4:
+        return presente(inf, klasa, 3)[:-3] + "ate"
+    loro = i == 5
+    if inf in PRESENTE and inf != "odiare":
+        # Nieregularne biorą temat z 1. osoby presente: vado -> vada, faccio -> faccia.
+        return PRESENTE[inf][0][:-1] + ("ano" if loro else "a")
+    if klasa == "are":
+        return _dolacz_are(inf[:-3], "ino" if loro else "i")
+    if klasa == "isc":
+        return inf[:-3] + ("iscano" if loro else "isca")
+    return inf[:-3] + ("ano" if loro else "a")
+
+
 def odmien(inf, klasa, czas, i):
     if czas == "presente":
         return presente(inf, klasa, i)
+    if czas == "remoto":
+        return passato_remoto(inf, i)
+    if czas == "cong_presente":
+        return cong_presente(inf, klasa, i)
+    if czas == "cong_imperfetto":
+        rdzen = CONG_IMPERFETTO_RDZEN.get(inf) or IMPERFETTO_RDZEN.get(inf, inf[:-2])
+        return rdzen + ("ssi", "ssi", "sse", "ssimo", "ste", "ssero")[i]
     if czas == "imperfetto":
         if inf == "essere":
             return ("ero", "eri", "era", "eravamo", "eravate", "erano")[i]
@@ -344,6 +426,142 @@ def _np(tokeny):
     return _wezel("NP", *[_lisc(k, s) for k, s in tokeny if s])
 
 
+def _notatka_czasu(czas, notatki):
+    if czas in ("remoto", "trapassato_remoto"):
+        notatki.append("Passato remoto to czas literacki i południowy, w mowie zwykle passato prossimo.")
+    if czas == "trapassato_remoto":
+        notatki.append("Trapassato remoto występuje zwykle w zdaniu podrzędnym po „dopo che”, „appena”.")
+
+
+def _wynik(czesci, drzewo, forma, czas, rozkaz, notatki, cechy, strona):
+    # Congiuntivo w zdaniu pojedynczym: życzenie lub zachęta (Che entri! Magari piovesse!).
+    if czas.startswith("cong") and not rozkaz:
+        partykula = "magari" if czas in ("cong_imperfetto", "cong_trapassato") else "che"
+        czesci.insert(0, {"rola": "Part", "tekst": partykula, "doklej": False, "tytul": "partykuła"})
+        drzewo["dzieci"].insert(0, _lisc("Part", partykula))
+        notatki.append(f"Congiuntivo w zdaniu pojedynczym wyraża życzenie, więc zdanie zaczyna „{partykula}”.")
+
+    # Pierwsza litera zdania wielka, na końcu znak zależny od formy.
+    pierwsza = czesci[0]["tekst"]
+    czesci[0]["tekst"] = pierwsza[0].upper() + pierwsza[1:]
+    if forma == "pytajaca":
+        znak = "?"
+    elif rozkaz or czas.startswith("cong"):
+        znak = "!"
+    else:
+        znak = "."
+    zdanie = ""
+    for c in czesci:
+        zdanie += c["tekst"] if c["doklej"] or not zdanie else " " + c["tekst"]
+    zdanie += znak
+
+    osoba, liczba, rodzaj = cechy
+    return {
+        "zdanie": zdanie,
+        "czesci": czesci,
+        "znak": znak,
+        "drzewo": drzewo,
+        "notatki": notatki,
+        "cechy": {"osoba": osoba, "liczba": liczba, "rodzaj": rodzaj},
+        "strona": strona,
+    }
+
+
+def _drzewo_podmiotu(tokeny):
+    if not tokeny:
+        return _wezel("S", _lisc("∅", "ukryty"))
+    if len(tokeny) == 1 and tokeny[0][0] == "Pron":
+        return _wezel("S", _lisc("Pron", tokeny[0][1]))
+    return _wezel("S", _np(tokeny))
+
+
+def _sprawca(p, notatki):
+    """Dawny podmiot w stronie biernej: da + fraza albo da + zaimek (dal ragazzo, da me)."""
+    if p.get("typ") == "fraza":
+        if p.get("okreslnik") == "brak":
+            raise ValueError("Podmiot musi mieć określnik.")
+        tokeny, _ = fraza_rzeczownikowa(p, notatki)
+        if tokeny[0][0] == "Det" and tokeny[0][1] in DA:
+            sciagniety = DA[tokeny[0][1]]
+            notatki.append(f"Przyimek „da” łączy się z rodzajnikiem: da + {tokeny[0][1]} = {sciagniety}.")
+            return [("P+Det", sciagniety)] + tokeny[1:]
+        return [("P", "da")] + tokeny
+    if p.get("opusc"):
+        notatki.append("Sprawcę w stronie biernej można pominąć.")
+        return None
+    osoba, liczba, rodzaj = int(p.get("osoba", 1)), p.get("liczba", "poj"), p.get("rodzaj", "m")
+    zaimek = ZAIMKI.get((osoba, liczba)) or ("lui" if rodzaj == "m" else "lei")
+    if zaimek in SPRAWCA:
+        notatki.append(f"Po przyimku zaimek ma formę akcentowaną: da {SPRAWCA[zaimek]}.")
+    return [("P", "da"), ("Pron", SPRAWCA.get(zaimek, zaimek))]
+
+
+def _generuj_bierna(wybor, orz, inf, wpis, forma, czas, rozkaz, notatki):
+    """Strona bierna: O staje się podmiotem, S sprawcą (La mela è mangiata dal ragazzo)."""
+    o = wybor.get("dopelnienie") or {}
+    if o.get("typ") == "fraza":
+        if rozkaz:
+            raise ValueError("W stronie biernej w trybie rozkazującym dopełnienie musi być zaimkiem ti, ci albo vi.")
+        if o.get("okreslnik") == "brak":
+            raise ValueError("W stronie biernej dopełnienie staje się podmiotem, więc musi mieć określnik.")
+        tokeny_p, cechy = fraza_rzeczownikowa(o, notatki)
+    else:
+        cechy = (int(o.get("osoba", 3)), o.get("liczba", "poj"), o.get("rodzaj", "m"))
+        if rozkaz:
+            if cechy[:2] not in ((2, "poj"), (1, "mn"), (2, "mn")):
+                raise ValueError("W stronie biernej w trybie rozkazującym dopełnienie musi być zaimkiem ti, ci albo vi.")
+            tokeny_p = None
+            notatki.append("W trybie rozkazującym podmiot jest ukryty.")
+        else:
+            zaimek = ZAIMKI.get(cechy[:2]) or ("lui" if cechy[2] == "m" else "lei")
+            tokeny_p = [("Pron", zaimek)]
+            notatki.append(f"Zaimek-dopełnienie w stronie biernej staje się podmiotem: „{zaimek}”.")
+    osoba, liczba, rodzaj = cechy
+    i = _indeks(osoba, liczba)
+    tokeny_a = _sprawca(wybor.get("podmiot") or {}, notatki)
+
+    part = _zgoda(imieslow(inf, wpis), rodzaj, liczba)
+    notatki.append(f"Strona bierna: essere + imiesłów zgodny z nowym podmiotem („{part}”).")
+    if rozkaz:
+        if orz.get("przeczenie") and (osoba, liczba) == (2, "poj"):
+            glowny = "essere"
+            notatki.append("Zakaz dla „tu”: non + bezokolicznik.")
+        else:
+            glowny = rozkazujacy("essere", "ere", osoba, liczba)
+        slowa_v = [("Aux", glowny), ("V", part)]
+    elif czas in ZLOZONE:
+        stato = _zgoda("stato", rodzaj, liczba)
+        slowa_v = [("Aux", odmien("essere", "ere", ZLOZONE[czas], i)), ("Aux", stato), ("V", part)]
+        notatki.append(f"Czas złożony w stronie biernej: essere + „{stato}” + imiesłów.")
+    else:
+        slowa_v = [("Aux", odmien("essere", "ere", czas, i)), ("V", part)]
+        notatki.append("W czasach prostych zamiast essere można użyć venire (la mela viene mangiata).")
+    if not rozkaz:
+        _notatka_czasu(czas, notatki)
+
+    przeczenie = forma == "przeczaca" or (rozkaz and orz.get("przeczenie"))
+    czesci = []
+
+    def dodaj(rola, tekst, tytul=None):
+        czesci.append({"rola": rola, "tekst": tekst, "doklej": False, "tytul": tytul})
+
+    if tokeny_p:
+        dodaj("O", _sklej([s for _, s in tokeny_p]), "podmiot strony biernej (dawne dopełnienie)")
+    dzieci_vp = []
+    if przeczenie:
+        dodaj("V", "non")
+        dzieci_vp.append(_lisc("Neg", "non"))
+    for kategoria, slowo in slowa_v:
+        dodaj("V", slowo)
+        dzieci_vp.append(_lisc(kategoria, slowo))
+    if tokeny_a:
+        dodaj("S", _sklej([s for _, s in tokeny_a]), "dopełnienie sprawcy (dawny podmiot)")
+        dzieci_vp.append(_wezel("PP", *[_lisc(k, s) for k, s in tokeny_a]))
+
+    drzewo = _wezel("Zdanie", _drzewo_podmiotu(tokeny_p), _wezel("VP", *dzieci_vp))
+    return _wynik(czesci, drzewo, forma, czas, rozkaz, notatki, cechy, "bierna")
+
+
 def generuj(wybor):
     notatki = []
     orz = wybor.get("orzeczenie") or {}
@@ -355,7 +573,14 @@ def generuj(wybor):
     klasa = _klasa(inf, wpis)
     forma = orz.get("forma", "twierdzaca")
     czas = orz.get("czas", "presente")
+    if czas not in CZASY:
+        raise ValueError(f"Nieznany czas: {czas}")
     rozkaz = forma == "rozkazujaca"
+
+    if orz.get("strona", "czynna") == "bierna":
+        if typ != "p":
+            raise ValueError("Strona bierna jest tylko dla czasowników przechodnich.")
+        return _generuj_bierna(wybor, orz, inf, wpis, forma, czas, rozkaz, notatki)
 
     cechy_s, tokeny_s = _podmiot(wybor, rozkaz, notatki)
     osoba, liczba, rodzaj = cechy_s
@@ -377,10 +602,10 @@ def generuj(wybor):
         else:
             glowny = rozkazujacy(inf, klasa, osoba, liczba)
         slowa_v = [("V", glowny)]
-    elif czas == "passato":
+    elif czas in ZLOZONE:
         aux = "essere" if zwrotne or (len(wpis) > 3 and wpis[3].get("aux") == "essere") else "avere"
         part = imieslow(inf, wpis)
-        forma_aux = PRESENTE[aux][i]
+        forma_aux = odmien(aux, "ere", ZLOZONE[czas], i)
         if aux == "essere":
             part = _zgoda(part, rodzaj, liczba)
             notatki.append(f"Z „essere” imiesłów zgadza się z podmiotem: „{part}”.")
@@ -392,12 +617,14 @@ def generuj(wybor):
         slowa_v = [("Aux", forma_aux), ("V", part)]
     else:
         slowa_v = [("V", odmien(inf, klasa, czas, i))]
+    if not rozkaz:
+        _notatka_czasu(czas, notatki)
 
     przeczenie = forma == "przeczaca" or (rozkaz and orz.get("przeczenie"))
     czesci = []
 
     def dodaj(rola, tekst, doklej=False):
-        czesci.append({"rola": rola, "tekst": tekst, "doklej": doklej})
+        czesci.append({"rola": rola, "tekst": tekst, "doklej": doklej, "tytul": None})
 
     if tokeny_s:
         dodaj("S", _sklej([s for _, s in tokeny_s]))
@@ -427,30 +654,8 @@ def generuj(wybor):
         dodaj("O", _sklej([s for _, s in tokeny_o]))
         drzewo_o = _np(tokeny_o)
 
-    # Pierwsza litera zdania wielka, na końcu znak zależny od formy.
-    pierwsza = czesci[0]["tekst"]
-    czesci[0]["tekst"] = pierwsza[0].upper() + pierwsza[1:]
-    znak = {"pytajaca": "?", "rozkazujaca": "!"}.get(forma, ".")
-    zdanie = ""
-    for c in czesci:
-        zdanie += c["tekst"] if c["doklej"] or not zdanie else " " + c["tekst"]
-    zdanie += znak
-
-    if tokeny_s:
-        drzewo_s = _wezel("S", _np(tokeny_s) if len(tokeny_s) > 1 or tokeny_s[0][0] != "Pron"
-                          else _lisc("Pron", tokeny_s[0][1]))
-    else:
-        drzewo_s = _wezel("S", _lisc("∅", "ukryty"))
-    drzewo = _wezel("Zdanie", drzewo_s, _wezel("VP", *dzieci_vp, drzewo_o))
-
-    return {
-        "zdanie": zdanie,
-        "czesci": czesci,
-        "znak": znak,
-        "drzewo": drzewo,
-        "notatki": notatki,
-        "cechy": {"osoba": osoba, "liczba": liczba, "rodzaj": rodzaj},
-    }
+    drzewo = _wezel("Zdanie", _drzewo_podmiotu(tokeny_s), _wezel("VP", *dzieci_vp, drzewo_o))
+    return _wynik(czesci, drzewo, forma, czas, rozkaz, notatki, cechy_s, "czynna")
 
 
 def slownik():
@@ -469,4 +674,5 @@ def slownik():
         ],
         "czasy": CZASY,
         "formy": FORMY,
+        "strony": STRONY,
     }
