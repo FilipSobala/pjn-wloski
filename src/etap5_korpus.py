@@ -14,7 +14,7 @@ from pathlib import Path
 
 FOLDER = Path("data/etap5/raw")
 ZRODLA = Path("data/etap5/zrodla.tsv")
-CEL_SLOW = 6_000_000
+CEL_SLOW = 15_000_000
 
 AUTORZY = [
     "Verga", "Pirandello", "Svevo", "Deledda", "De Amicis", "Collodi", "Fogazzaro", "Serao",
@@ -41,7 +41,9 @@ def katalog():
         plik.write_text(pobierz("https://www.gutenberg.org/cache/epub/feeds/pg_catalog.csv"), encoding="utf-8")
     with open(plik, encoding="utf-8") as f:
         wynik = [
-            {"id": int(w["Text#"]), "title": w["Title"], "authors": w["Authors"]}
+            {"id": int(w["Text#"]), "title": w["Title"], "authors": w["Authors"],
+             "proza": "fiction" in (w["Subjects"] + w["Bookshelves"]).lower()
+             or "short stories" in w["Subjects"].lower()}
             for w in csv.DictReader(f) if w["Language"] == "it" and w["Type"] == "Text"
         ]
     print(f"Książek po włosku w katalogu: {len(wynik)}")
@@ -52,32 +54,33 @@ def main():
     FOLDER.mkdir(parents=True, exist_ok=True)
     wiersze, razem, widziane = ["id\tautor\ttytul\tslow"], 0, set()
     wszystkie = katalog()
-    for autor in AUTORZY:
-        pasujace = [k for k in wszystkie if autor.lower() in k["authors"].lower()]
-        for k in pasujace:
-            if razem >= CEL_SLOW:
-                break
-            if k["id"] in widziane or BEZ.search(k["title"]):
+    # Najpierw wybrani autorzy, potem cała reszta włoskiej prozy (powieści, opowiadania).
+    kolejnosc = [k for autor in AUTORZY for k in wszystkie if autor.lower() in k["authors"].lower()]
+    kolejnosc += [k for k in wszystkie if k["proza"]]
+    for k in kolejnosc:
+        if razem >= CEL_SLOW:
+            break
+        if k["id"] in widziane or BEZ.search(k["title"]):
+            continue
+        widziane.add(k["id"])
+        plik = FOLDER / f"pg{k['id']}.txt"
+        if not plik.exists():
+            try:
+                tekst = pobierz(f"https://www.gutenberg.org/cache/epub/{k['id']}/pg{k['id']}.txt")
+            except Exception as blad:
+                print(f"pomijam {k['id']}: {blad}")
                 continue
-            widziane.add(k["id"])
-            plik = FOLDER / f"pg{k['id']}.txt"
-            if not plik.exists():
-                try:
-                    tekst = pobierz(f"https://www.gutenberg.org/cache/epub/{k['id']}/pg{k['id']}.txt")
-                except Exception as blad:
-                    print(f"pomijam {k['id']}: {blad}")
-                    continue
-                poczatek, koniec = START.search(tekst), END.search(tekst)
-                if poczatek and koniec:
-                    tekst = tekst[poczatek.end():koniec.start()]
-                plik.write_text(tekst, encoding="utf-8")
-                time.sleep(1)
-            slow = len(plik.read_text(encoding="utf-8").split())
-            razem += slow
-            tytul = k["title"].replace("\t", " ").replace("\n", " ")[:80]
-            autorzy = k["authors"].split(";")[0].strip()
-            wiersze.append(f"{k['id']}\t{autorzy}\t{tytul}\t{slow}")
-            print(f"{razem:>9} {k['id']} {tytul[:50]}")
+            poczatek, koniec = START.search(tekst), END.search(tekst)
+            if poczatek and koniec:
+                tekst = tekst[poczatek.end():koniec.start()]
+            plik.write_text(tekst, encoding="utf-8")
+            time.sleep(1)
+        slow = len(plik.read_text(encoding="utf-8").split())
+        razem += slow
+        tytul = k["title"].replace("\t", " ").replace("\n", " ")[:80]
+        autorzy = k["authors"].split(";")[0].strip()
+        wiersze.append(f"{k['id']}\t{autorzy}\t{tytul}\t{slow}")
+        print(f"{razem:>9} {k['id']} {tytul[:50]}")
     ZRODLA.write_text("\n".join(wiersze) + "\n", encoding="utf-8")
     print(f"Książek: {len(wiersze) - 1}, słów: {razem}")
 
