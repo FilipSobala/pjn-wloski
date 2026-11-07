@@ -64,6 +64,7 @@ Zipf: liczba wystąpień f słowa o randze r to ok. C / r^s, gdzie s jest bliski
 ## Słowa na 90% tekstu
 
 - 5219 najczęstszych słów (24.4% słownika) daje 90% wszystkich wystąpień.
+- Pełna lista tych słów (ranga, słowo, liczba, pokrycie narastająco): `lista_90.tsv`.
 - Dla porównania 50%: 120 słów.
 - Dla porównania 75%: 1030 słów.
 - Dla porównania 95%: 10078 słów.

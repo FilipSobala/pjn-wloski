@@ -45,6 +45,16 @@ def ile_na_pokrycie(czestosci, prog):
             return i
 
 
+def zapisz_liste(ranking, n, wszystkie, plik):
+    # Pełna lista słów, które razem dają PROG_POKRYCIA tekstu (ranga, słowo, liczba, pokrycie).
+    linie = ["ranga\tslowo\tliczba\tpokrycie_narastajaco"]
+    suma = 0
+    for i, (w, f) in enumerate(ranking[:n], 1):
+        suma += f
+        linie.append(f"{i}\t{w}\t{f}\t{100 * suma / wszystkie:.2f}%")
+    plik.write_text("\n".join(linie) + "\n", encoding="utf-8")
+
+
 def sasiedzi(slowa):
     graf = defaultdict(set)
     for a, b in zip(slowa, slowa[1:]):
@@ -85,6 +95,7 @@ def analizuj(wariant):
     folder = Path("report/etap3") / wariant
     folder.mkdir(parents=True, exist_ok=True)
     wykres(czestosci, s, c, folder / "zipf.png")
+    zapisz_liste(ranking, n90, len(slowa), folder / "lista_90.tsv")
 
     linie = [
         f"# Etap 3: wyniki ({wariant})",
@@ -124,6 +135,7 @@ def analizuj(wariant):
         "",
         f"- {n90} najczęstszych słów ({100 * n90 / len(licznik):.1f}% słownika) "
         f"daje 90% wszystkich wystąpień.",
+        f"- Pełna lista tych słów (ranga, słowo, liczba, pokrycie narastająco): `lista_90.tsv`.",
     ]
     for prog in (0.5, 0.75, 0.95):
         k = ile_na_pokrycie(czestosci, prog)

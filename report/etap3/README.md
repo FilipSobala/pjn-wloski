@@ -22,6 +22,6 @@ Zadanie: policzyć częstość słów, sprawdzić prawo Zipfa, policzyć, ile s�
 
 Obie wersje spełniają prawo Zipfa w przybliżeniu (s ok. 1,1). W wersji `apostrof_usuniety` w rdzeniu są skróty `l`, `d`, `s` (z `l'`, `d'`, `s'`), w drugiej wersji ich nie ma.
 
-Pełne tabele i wnioski: `<wersja>/wyniki.md`, wykres: `<wersja>/zipf.png`.
+Pełne tabele i wnioski: `<wersja>/wyniki.md`, wykres: `<wersja>/zipf.png`, lista słów na 90% tekstu: `<wersja>/lista_90.tsv`.
 
 Uruchomienie: `pip install -r requirements.txt`, potem `python src/etap3_slowa.py` (z głównego folderu repo).
