@@ -27,3 +27,5 @@
 - **Korpus:** generator ma własny słownik i nie korzysta z korpusu z etapu 1. Czy tak może zostać?
 - **Pytania:** zdanie pytające różni się tylko znakiem zapytania (`Il ragazzo mangia la mela?`), bo włoski nie wymaga inwersji. Czy to wystarczy?
 - **Forma grzecznościowa:** tryb rozkazujący ma tylko `tu`, `noi`, `voi`. Czy dodać `Lei` i `Loro`?
+- **Congiuntivo:** w zdaniu pojedynczym występuje tylko jako życzenie (`Che il ragazzo mangi la mela!`). Dodaliśmy go, bo zadanie mówi o wszystkich czasach. Czy tak może zostać?
+- **Strona bierna:** tworzymy ją z `essere`. Czy pokazywać też wariant z `venire` (`la mela viene mangiata`) jako osobną opcję?

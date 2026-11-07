@@ -38,6 +38,6 @@ Etapy 1-3 na tym samym korpusie, etap 4 to generator zdań z interfejsem. Na kon
 
 ## Etap 4: jak
 1. `python src/etap4_generator.py` (bez dodatkowych pakietów, otwiera przeglądarkę).
-2. Użytkownik wybiera po kolei S, V i O, a zdanie, drzewo składniowe i użyte reguły zmieniają się na żywo.
+2. Użytkownik wybiera po kolei S, V i O, a zdanie, drzewo składniowe i użyte reguły zmieniają się na żywo. Do wyboru 14 czasów (indicativo, condizionale, congiuntivo), formy twierdząca, przecząca, pytająca i rozkazująca oraz strona czynna i bierna.
 3. Słownik: `src/etap4_slownik.py` (108 rzeczowników, 106 przymiotników, 114 czasowników), gramatyka: `src/etap4_gramatyka.py`, interfejs: `src/etap4_ui.html`.
 4. Testy: `python src/etap4_test.py`. Opis: `report/etap4/README.md`.
