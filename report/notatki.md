@@ -32,8 +32,6 @@
 
 # Etap 5: pytania do prowadzącego
 
-- **Korpus:** do sieci Kohonena wzięliśmy większy korpus (244 książki, 15 mln słów), bo „I promessi sposi” dają za mało par VO dla 1000 rzeczowników. Etapy 1-3 zostają na pierwotnym korpusie. Czy tak może być?
-- **Czasowniki:** pominęliśmy `avere` i `fare` jako czasowniki „lekkie” (`avere paura`, `fare visita`). Czy je dołączyć?
-- **Wektory:** do uczenia bierzemy `log(1 + liczba)` i normalizujemy wektor do długości 1. Czy można, czy wektory mają być surowymi liczbami wystąpień?
-- **Siatka:** 50 neuronów ułożyliśmy w siatkę 5 x 10. Czy ma to być siatka, czy linia 50 neuronów?
-
+- **Wektory rzadkie:** na korpusie z etapu 1 rzeczownik ma średnio 3,8 kolokacji VO, a 407 z 1000 tylko jedną. Sieć grupuje wtedy głównie według najczęstszego czasownika. Czy wolno wziąć większy korpus (mamy wersję na 15 mln słów w `dodatkowe/`)?
+- **Wybór rzeczowników:** bierzemy 1000 najczęstszych rzeczowników spośród tych, które choć raz są dopełnieniem jednego ze 100 czasowników, bo inaczej część wektorów byłaby samymi zerami (nie da się ich znormalizować). Czy tak może być?
+- **Czasowniki ogólne:** `avere` i `fare` są przechodnie i najczęstsze, więc są w setce, ale ich klastry (185 i 136 rzeczowników) nie mają wspólnego znaczenia. Czy je zostawić?
