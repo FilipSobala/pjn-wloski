@@ -39,6 +39,7 @@ body {
 .czesc.S { color: var(--s); background: var(--s-tlo); }
 .czesc.V { color: var(--v); background: var(--v-tlo); }
 .czesc.O { color: var(--o); background: var(--o-tlo); }
+.czesc.Part { color: var(--cichy); font-style: italic; }
 .czesc.sklejona-prawo { margin-right: 0; border-radius: 6px 0 0 6px; padding-right: 0; }
 .czesc.sklejona-lewo { border-radius: 0 6px 6px 0; padding-left: 0; }
 .znak { margin-left: -8px; }
@@ -134,6 +135,8 @@ li { margin-bottom: 5px; }
       <div class="pole"><span class="etykieta">Rodzaj czasownika</span><div class="segment" id="typ-v"></div></div>
       <div class="pole"><span class="etykieta">Czasownik</span><select id="czasownik" aria-label="Czasownik"></select></div>
       <div class="pole"><span class="etykieta">Forma zdania</span><div class="segment" id="forma"></div></div>
+      <div class="pole"><span class="etykieta">Strona</span><div class="segment" id="strona"></div></div>
+      <p class="uwaga" id="uwaga-bierna" hidden>Strona bierna: dopełnienie (O) staje się podmiotem, a podmiot (S) sprawcą z przyimkiem „da”.</p>
       <label class="ptaszek" id="zakaz-pole" hidden><input type="checkbox" id="zakaz"> zakaz (non…)</label>
       <div class="pole" id="czas-pole"><span class="etykieta">Czas</span><select id="czas" aria-label="Czas"></select></div>
     </section>
@@ -156,11 +159,12 @@ const $ = id => document.getElementById(id);
 const OKRESLNIKI = [["okreslony", "określony"], ["nieokreslony", "nieokreślony"], ["dzierzawczy", "dzierżawczy"], ["wskazujacy", "wskazujący"], ["brak", "brak"]];
 const WLASCICIELE = [["io", "mój"], ["tu", "twój"], ["lui", "jego/jej"], ["noi", "nasz"], ["voi", "wasz"], ["loro", "ich"]];
 const TYPY_V = [["p", "przechodni"], ["n", "nieprzechodni"], ["z", "zwrotny"]];
+const ZLOZONE = { passato: 1, trapassato: 1, trapassato_remoto: 1, futuro_anteriore: 1, condizionale_passato: 1, cong_passato: 1, cong_trapassato: 1 };
 let slownik, ostatnie = "", licznik = 0;
 
 const stan = {
   S: { typ: "fraza", rzeczownik: "ragazzo", przymiotnik: "", pozycja: "po", liczba: "poj", okreslnik: "okreslony", wlasciciel: "io", wskazujacy: "questo", osoba: 1, rodzaj: "m", opusc: false },
-  V: { typ: "p", czasownik: "mangiare", czas: "presente", forma: "twierdzaca", przeczenie: false },
+  V: { typ: "p", czasownik: "mangiare", czas: "presente", forma: "twierdzaca", przeczenie: false, strona: "czynna" },
   O: { typ: "fraza", rzeczownik: "mela", przymiotnik: "", pozycja: "po", liczba: "poj", okreslnik: "okreslony", wlasciciel: "io", wskazujacy: "questo", osoba: 3, rodzaj: "m" },
 };
 
@@ -218,22 +222,24 @@ function tabelaOsob(rola, f, dozwolone) {
   return pole("Osoba i liczba", tabela);
 }
 
-function panelFrazy(rola, f, rozkaz) {
+function panelFrazy(rola, f, rozkaz, bierna) {
   const panel = $("panel-" + rola);
-  const dozwolone = (o, l) => !(rola === "S" && rozkaz) || ["2poj", "1mn", "2mn"].includes(o + l);
+  // W trybie rozkazującym ograniczony jest podmiot gramatyczny: S w stronie czynnej, O w biernej.
+  const ograniczony = rozkaz && (rola === "S") !== bierna;
+  const dozwolone = (o, l) => !ograniczony || ["2poj", "1mn", "2mn"].includes(o + l);
   const elementy = [pole("Co to jest?", segment("typ-" + rola, [["fraza", "fraza rzeczownikowa"], ["zaimek", "zaimek osobowy"]], f.typ,
-    k => { f.typ = k; rysuj(); }, k => rola === "S" && rozkaz && k === "fraza"))];
+    k => { f.typ = k; rysuj(); }, k => ograniczony && k === "fraza"))];
 
   if (f.typ === "zaimek") {
     elementy.push(tabelaOsob(rola, f, dozwolone));
     const czy3 = +f.osoba === 3;
-    if (!czy3 && stan.V.czas === "passato") {
+    if (!czy3 && (stan.V.czas in ZLOZONE || bierna)) {
       elementy.push(pole("Rodzaj (dla zgody imiesłowu)", segment("rodzaj-" + rola, [["m", "męski"], ["f", "żeński"]], f.rodzaj, k => { f.rodzaj = k; rysuj(); })));
     }
-    if (rola === "S" && !rozkaz) {
+    if (rola === "S" && (!rozkaz || bierna)) {
       const pt = el("input", { type: "checkbox", checked: f.opusc });
       pt.addEventListener("change", () => { f.opusc = pt.checked; rysuj(); });
-      elementy.push(el("label", { className: "ptaszek" }, pt, "opuść zaimek (pro-drop)"));
+      elementy.push(el("label", { className: "ptaszek" }, pt, bierna ? "pomiń sprawcę (bez „da …”)" : "opuść zaimek (pro-drop)"));
     }
   } else {
     elementy.push(pole("Rzeczownik", lista(slownik.rzeczowniki.map(r => [r.slowo, `${r.slowo} (${r.rodzaj === "m" ? "m" : "ż"}) · ${r.pl}`]), f.rzeczownik, v => { f.rzeczownik = v; rysuj(); }, "Rzeczownik")));
@@ -261,20 +267,25 @@ function wybor() {
 
 async function rysuj() {
   const v = stan.V, rozkaz = v.forma === "rozkazujaca";
-  if (rozkaz && (stan.S.typ === "fraza" || !["2poj", "1mn", "2mn"].includes(stan.S.osoba + stan.S.liczba))) {
-    Object.assign(stan.S, { typ: "zaimek", osoba: 2, liczba: "poj" });
+  if (v.typ !== "p") v.strona = "czynna";
+  const bierna = v.strona === "bierna";
+  const podmiot = bierna ? stan.O : stan.S;
+  if (rozkaz && (podmiot.typ === "fraza" || !["2poj", "1mn", "2mn"].includes(podmiot.osoba + podmiot.liczba))) {
+    Object.assign(podmiot, { typ: "zaimek", osoba: 2, liczba: "poj" });
   }
-  panelFrazy("S", stan.S, rozkaz);
+  panelFrazy("S", stan.S, rozkaz, bierna);
   const czyO = v.typ === "p";
   $("panel-O").hidden = !czyO;
   $("bez-O").hidden = czyO;
   $("krok-O").classList.toggle("wylaczony", !czyO);
-  if (czyO) panelFrazy("O", stan.O, false);
+  if (czyO) panelFrazy("O", stan.O, rozkaz, bierna);
   segmentWypelnij($("typ-v"), "typ-v", TYPY_V, v.typ, k => {
     v.typ = k;
     v.czasownik = slownik.czasowniki.find(c => c.typ === k).slowo;
     rysuj();
   });
+  segmentWypelnij($("strona"), "strona", Object.entries(slownik.strony), v.strona, k => { v.strona = k; rysuj(); }, k => k === "bierna" && !czyO);
+  $("uwaga-bierna").hidden = !bierna;
   const czas = $("czasownik");
   czas.replaceChildren(...slownik.czasowniki.filter(c => c.typ === v.typ).map(c => el("option", { value: c.slowo, textContent: `${c.slowo} · ${c.pl}` })));
   czas.value = v.czasownik;
@@ -302,7 +313,7 @@ function pokazZdanie(d) {
     let klasa = "czesc " + c.rola;
     if (nast && nast.doklej) klasa += " sklejona-prawo";
     if (c.doklej) klasa += " sklejona-lewo";
-    return el("span", { className: klasa, textContent: c.tekst, title: { S: "podmiot", V: "orzeczenie", O: "dopełnienie" }[c.rola] });
+    return el("span", { className: klasa, textContent: c.tekst, title: c.tytul || { S: "podmiot", V: "orzeczenie", O: "dopełnienie" }[c.rola] });
   }), el("span", { className: "znak", textContent: d.znak }));
   if (!zmiana) skrzynka.querySelectorAll(".czesc").forEach(e => { e.style.animation = "none"; });
   $("notatki").replaceChildren(...(d.notatki.length ? d.notatki : ["Zwykłe zdanie: nic niezwykłego."]).map(n => el("li", { textContent: n })));
@@ -374,6 +385,7 @@ function losuj() {
   stan.V.czas = los(Object.keys(slownik.czasy));
   stan.V.forma = los(["twierdzaca", "twierdzaca", "pytajaca", "przeczaca", "rozkazujaca"]);
   stan.V.przeczenie = stan.V.forma === "rozkazujaca" && Math.random() < .3;
+  stan.V.strona = stan.V.typ === "p" && Math.random() < .25 ? "bierna" : "czynna";
   rysuj();
 }
 
@@ -405,7 +417,13 @@ $("zapamietaj").addEventListener("click", () => {
 
 (async function start() {
   slownik = await (await fetch("/api/slownik")).json();
-  $("czas").append(...Object.entries(slownik.czasy).map(([k, t]) => el("option", { value: k, textContent: t })));
+  // Czasy pogrupowane według trybu (indicativo, condizionale, congiuntivo).
+  const grupy = {};
+  for (const [k, t] of Object.entries(slownik.czasy)) {
+    const [tryb, opis] = t.split(" · ");
+    (grupy[tryb] ||= el("optgroup", { label: tryb })).append(el("option", { value: k, textContent: opis }));
+  }
+  $("czas").append(...Object.values(grupy));
   rysuj();
 })();
 </script>
