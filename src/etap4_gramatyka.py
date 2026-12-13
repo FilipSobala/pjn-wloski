@@ -115,7 +115,11 @@ CZASY = {
     "cong_imperfetto": "congiuntivo · imperfetto (łączący niedokonany)",
     "cong_trapassato": "congiuntivo · trapassato (łączący zaprzeszły)",
 }
-STRONY = {"czynna": "czynna", "bierna": "bierna"}
+STRONY = {"czynna": "czynna", "bierna": "bierna (essere)", "bierna_venire": "bierna (venire)"}
+# Posiłkowy strony biernej dla każdej opcji z STRONY.
+POSILKOWY_BIERNEJ = {"bierna": "essere", "bierna_venire": "venire"}
+# Osoby, które mają rozkaźnik: tu, noi, voi oraz forma grzecznościowa Lei (3 l.poj.) i Loro (3 l.mn.).
+OSOBY_ROZKAZU = ((2, "poj"), (1, "mn"), (2, "mn"), (3, "poj"), (3, "mn"))
 FORMY = {
     "twierdzaca": "twierdząca", "przeczaca": "przecząca",
     "pytajaca": "pytająca", "rozkazujaca": "rozkazująca",
@@ -351,6 +355,10 @@ def _zgoda(imieslow_m, rodzaj, liczba):
 
 
 def rozkazujacy(inf, klasa, osoba, liczba):
+    if osoba == 3:
+        # Forma grzecznościowa: Lei = 3 os. l.poj., Loro = 3 os. l.mn. congiuntivo presente
+        # (mangi, mangino, faccia, sia).
+        return cong_presente(inf, klasa, _indeks(osoba, liczba))
     if (osoba, liczba) == (2, "poj"):
         if inf in ROZKAZ_TU:
             return ROZKAZ_TU[inf]
@@ -372,16 +380,18 @@ def _podmiot(wybor, rozkaz, notatki):
     p = wybor.get("podmiot") or {}
     if p.get("typ") == "fraza":
         if rozkaz:
-            raise ValueError("Tryb rozkazujący wymaga zaimka: tu, noi albo voi.")
+            raise ValueError("Tryb rozkazujący wymaga zaimka: tu, noi, voi albo Lei, Loro (os. 3).")
         if p.get("okreslnik") == "brak":
             raise ValueError("Podmiot przed czasownikiem musi mieć określnik.")
         tokeny, cechy = fraza_rzeczownikowa(p, notatki)
         return cechy, tokeny
     osoba, liczba, rodzaj = int(p.get("osoba", 1)), p.get("liczba", "poj"), p.get("rodzaj", "m")
     if rozkaz:
-        if (osoba, liczba) not in ((2, "poj"), (1, "mn"), (2, "mn")):
-            raise ValueError("Tryb rozkazujący wymaga zaimka: tu, noi albo voi.")
+        if (osoba, liczba) not in OSOBY_ROZKAZU:
+            raise ValueError("Tryb rozkazujący wymaga zaimka: tu, noi, voi albo Lei, Loro (os. 3).")
         notatki.append("W trybie rozkazującym podmiot jest ukryty.")
+        if osoba == 3:
+            _notatka_grzecznosciowa(liczba, notatki)
         return (osoba, liczba, rodzaj), None
     if p.get("opusc"):
         notatki.append("Włoski może opuścić zaimek, bo osobę widać w końcówce czasownika.")
@@ -424,6 +434,16 @@ def _lisc(kategoria, slowo):
 
 def _np(tokeny):
     return _wezel("NP", *[_lisc(k, s) for k, s in tokeny if s])
+
+
+def _notatka_grzecznosciowa(liczba, notatki):
+    forma = "Lei" if liczba == "poj" else "Loro"
+    notatki.append(
+        f"Forma grzecznościowa „{forma}”: rozkaźnik to congiuntivo presente "
+        f"(3 os. {'l.poj.' if liczba == 'poj' else 'l.mn.'}), a klityka stoi przed czasownikiem (La mangi!)."
+    )
+    if liczba == "mn":
+        notatki.append("„Loro” w rozkaźniku jest dziś bardzo formalne, zwykle mówi się „voi”.")
 
 
 def _notatka_czasu(czas, notatki):
@@ -496,22 +516,45 @@ def _sprawca(p, notatki):
     return [("P", "da"), ("Pron", SPRAWCA.get(zaimek, zaimek))]
 
 
-def _generuj_bierna(wybor, orz, inf, wpis, forma, czas, rozkaz, notatki):
-    """Strona bierna: O staje się podmiotem, S sprawcą (La mela è mangiata dal ragazzo)."""
+BLAD_BIERNA_ROZKAZ = (
+    "W stronie biernej w trybie rozkazującym dopełnienie musi być zaimkiem: "
+    "ti, ci, vi albo lo/la (Lei), li/le (Loro)."
+)
+
+
+def _generuj_bierna(wybor, orz, inf, wpis, forma, czas, rozkaz, notatki, strona="bierna"):
+    """Strona bierna: O staje się podmiotem, S sprawcą (La mela è mangiata dal ragazzo).
+
+    strona = "bierna" (posiłkowy essere) albo "bierna_venire" (La mela viene mangiata).
+    """
+    posilkowy = POSILKOWY_BIERNEJ[strona]
+    if posilkowy == "venire":
+        if rozkaz:
+            raise ValueError(
+                "Strona bierna z „venire” nie ma trybu rozkazującego. "
+                "Rozkaźnik strony biernej tworzy się z „essere” (Sii amato!, Sia amato!)."
+            )
+        if czas in ZLOZONE:
+            raise ValueError(
+                "Strona bierna z „venire” jest tylko w czasach prostych. W czasach złożonych "
+                "używa się „essere” (La mela è stata mangiata, nie *è venuta mangiata)."
+            )
     o = wybor.get("dopelnienie") or {}
     if o.get("typ") == "fraza":
         if rozkaz:
-            raise ValueError("W stronie biernej w trybie rozkazującym dopełnienie musi być zaimkiem ti, ci albo vi.")
+            raise ValueError(BLAD_BIERNA_ROZKAZ)
         if o.get("okreslnik") == "brak":
             raise ValueError("W stronie biernej dopełnienie staje się podmiotem, więc musi mieć określnik.")
         tokeny_p, cechy = fraza_rzeczownikowa(o, notatki)
     else:
         cechy = (int(o.get("osoba", 3)), o.get("liczba", "poj"), o.get("rodzaj", "m"))
         if rozkaz:
-            if cechy[:2] not in ((2, "poj"), (1, "mn"), (2, "mn")):
-                raise ValueError("W stronie biernej w trybie rozkazującym dopełnienie musi być zaimkiem ti, ci albo vi.")
+            if cechy[:2] not in OSOBY_ROZKAZU:
+                raise ValueError(BLAD_BIERNA_ROZKAZ)
             tokeny_p = None
             notatki.append("W trybie rozkazującym podmiot jest ukryty.")
+            if cechy[0] == 3:
+                _notatka_grzecznosciowa(cechy[1], notatki)
         else:
             zaimek = ZAIMKI.get(cechy[:2]) or ("lui" if cechy[2] == "m" else "lei")
             tokeny_p = [("Pron", zaimek)]
@@ -521,7 +564,7 @@ def _generuj_bierna(wybor, orz, inf, wpis, forma, czas, rozkaz, notatki):
     tokeny_a = _sprawca(wybor.get("podmiot") or {}, notatki)
 
     part = _zgoda(imieslow(inf, wpis), rodzaj, liczba)
-    notatki.append(f"Strona bierna: essere + imiesłów zgodny z nowym podmiotem („{part}”).")
+    notatki.append(f"Strona bierna: {posilkowy} + imiesłów zgodny z nowym podmiotem („{part}”).")
     if rozkaz:
         if orz.get("przeczenie") and (osoba, liczba) == (2, "poj"):
             glowny = "essere"
@@ -533,6 +576,9 @@ def _generuj_bierna(wybor, orz, inf, wpis, forma, czas, rozkaz, notatki):
         stato = _zgoda("stato", rodzaj, liczba)
         slowa_v = [("Aux", odmien("essere", "ere", ZLOZONE[czas], i)), ("Aux", stato), ("V", part)]
         notatki.append(f"Czas złożony w stronie biernej: essere + „{stato}” + imiesłów.")
+    elif posilkowy == "venire":
+        slowa_v = [("Aux", odmien("venire", "ire", czas, i)), ("V", part)]
+        notatki.append("„Venire” zamiast „essere” podkreśla czynność, a nie stan; działa tylko w czasach prostych.")
     else:
         slowa_v = [("Aux", odmien("essere", "ere", czas, i)), ("V", part)]
         notatki.append("W czasach prostych zamiast essere można użyć venire (la mela viene mangiata).")
@@ -559,7 +605,7 @@ def _generuj_bierna(wybor, orz, inf, wpis, forma, czas, rozkaz, notatki):
         dzieci_vp.append(_wezel("PP", *[_lisc(k, s) for k, s in tokeny_a]))
 
     drzewo = _wezel("Zdanie", _drzewo_podmiotu(tokeny_p), _wezel("VP", *dzieci_vp))
-    return _wynik(czesci, drzewo, forma, czas, rozkaz, notatki, cechy, "bierna")
+    return _wynik(czesci, drzewo, forma, czas, rozkaz, notatki, cechy, strona)
 
 
 def generuj(wybor):
@@ -576,11 +622,14 @@ def generuj(wybor):
     if czas not in CZASY:
         raise ValueError(f"Nieznany czas: {czas}")
     rozkaz = forma == "rozkazujaca"
+    strona = orz.get("strona", "czynna")
+    if strona not in STRONY:
+        raise ValueError(f"Nieznana strona: {strona}")
 
-    if orz.get("strona", "czynna") == "bierna":
+    if strona in POSILKOWY_BIERNEJ:
         if typ != "p":
             raise ValueError("Strona bierna jest tylko dla czasowników przechodnich.")
-        return _generuj_bierna(wybor, orz, inf, wpis, forma, czas, rozkaz, notatki)
+        return _generuj_bierna(wybor, orz, inf, wpis, forma, czas, rozkaz, notatki, strona)
 
     cechy_s, tokeny_s = _podmiot(wybor, rozkaz, notatki)
     osoba, liczba, rodzaj = cechy_s
@@ -633,8 +682,9 @@ def generuj(wybor):
 
     dzieci_vp = [_lisc("Neg", "non")] if przeczenie else []
     pierwszy_v = slowa_v[0][1]
-    if rozkaz and klityka:
+    if rozkaz and klityka and osoba != 3:
         # Klityka dokleja się na końcu rozkaźnika i bezokolicznika: mangiala, lavati.
+        # Wyjątek: Lei/Loro (congiuntivo), tam klityka stoi przed czasownikiem (La mangi!).
         rdzen_v, doklejka = dolacz_klityke(pierwszy_v, klityka)
         dodaj("V", rdzen_v)
         dodaj(rola_klityki, doklejka, doklej=True)

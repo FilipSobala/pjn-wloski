@@ -11,9 +11,9 @@ Zadanie: program, w którym użytkownik buduje poprawne składniowo zdanie SVO (
   - indicativo (oznajmujący): presente, passato prossimo, imperfetto, trapassato prossimo, passato remoto, trapassato remoto, futuro semplice, futuro anteriore,
   - condizionale (przypuszczający): presente, passato,
   - congiuntivo (łączący): presente, passato, imperfetto, trapassato; w zdaniu pojedynczym wyraża życzenie, więc zdanie zaczyna `che` albo `magari` (`Che il ragazzo mangi la mela!`, `Magari piovesse!`),
-  - imperativo (rozkazujący) jako forma zdania.
+  - imperativo (rozkazujący) jako forma zdania, dla `tu`, `noi`, `voi` i formy grzecznościowej `Lei`, `Loro`.
 - **Forma:** twierdząca, przecząca, pytająca, rozkazująca.
-- **Strona:** czynna albo bierna (tylko czasowniki przechodnie).
+- **Strona:** czynna, bierna z `essere` albo bierna z `venire` (tylko czasowniki przechodnie).
 
 ## Co pilnuje gramatyka
 
@@ -23,7 +23,16 @@ Zadanie: program, w którym użytkownik buduje poprawne składniowo zdanie SVO (
 - Orzeczenie zgadza się z podmiotem w osobie i liczbie.
 - W passato prossimo `essere` wymusza zgodę imiesłowu z podmiotem (`è arrivata`). Klityki `lo`, `la`, `li`, `le` wymuszają zgodę z dopełnieniem (`l'ho vista`).
 - Zaimek w dopełnieniu to klityka: stoi przed czasownikiem (`lo vedo`), a w rozkaźniku dokleja się na końcu (`mangiala`, `fallo`).
-- Tryb rozkazujący ma tylko `tu`, `noi` i `voi`. Zakaz dla `tu` to `non` + bezokolicznik (`non mangiare`).
+- Tryb rozkazujący ma `tu`, `noi`, `voi` oraz formę grzecznościową `Lei` i `Loro` (opis niżej). Zakaz dla `tu` to `non` + bezokolicznik (`non mangiare`).
+
+## Rozkaźnik grzecznościowy (Lei, Loro)
+
+- W trybie rozkazującym osoba 3 to forma grzecznościowa: `Lei` (l.poj.) i `Loro` (l.mn.). Podmiot jest ukryty, tak jak przy `tu`, `noi`, `voi`.
+- Forma czasownika to congiuntivo presente: 3 os. l.poj. dla `Lei`, 3 os. l.mn. dla `Loro` (`Mangi la mela!`, `Mangino la mela!`, `Vada!`, `Faccia!`, `Abbia pazienza!`).
+- Klityka nie dokleja się do czasownika jak przy `tu` (`Mangiala!`), tylko stoi przed nim: `La mangi!`, `Lo faccia!`, `Mi dica!`, a przy czasownikach zwrotnych `Si sieda!`, `Si alzino!`.
+- Zakaz: zwykłe `non` przed klityką i czasownikiem (`Non la mangi!`, `Non si siedano!`), bez bezokolicznika.
+- Strona bierna: `essere` w congiuntivo + imiesłów zgodny z adresatem (`Sia amato dal professore!`, `Siano amate!`).
+- `Loro` w rozkaźniku jest dziś bardzo formalne (w mowie zwykle `voi`); generator pisze o tym w uwagach.
 
 ## Strona bierna
 
@@ -32,8 +41,15 @@ Zadanie: program, w którym użytkownik buduje poprawne składniowo zdanie SVO (
 - `da` łączy się z rodzajnikiem (`dal`, `dallo`, `dall'`, `dalla`, `dai`, `dagli`, `dalle`), po przyimku zaimek ma formę akcentowaną (`da me`, `da te`).
 - Zaimek-dopełnienie zmienia formę na podmiotową (`lo` -> `lui`, `le` -> `loro`).
 - Sprawcę można pominąć (`La lettera sarà letta?`).
-- Tryb rozkazujący w stronie biernej: `Sii amato dallo studente!`, `Non essere amato!`, `Non siate amati!`; podmiotem musi być `ti`, `ci` albo `vi`.
-- W czasach prostych zamiast `essere` można użyć `venire` (`la mela viene mangiata`); generator pokazuje to w uwagach.
+- Tryb rozkazujący w stronie biernej: `Sii amato dallo studente!`, `Non essere amato!`, `Non siate amati!`, `Sia amato dal professore!`; podmiotem musi być `ti`, `ci`, `vi` albo `lo`/`la` (`Lei`), `li`/`le` (`Loro`).
+
+## Strona bierna z venire
+
+- Włoski ma dwie strony bierne: z `essere` i z `venire`. W polu „Strona” jest osobna opcja „bierna (venire)”.
+- `venire` w wybranym czasie + imiesłów zgodny z nowym podmiotem, tak samo jak przy `essere`: `La mela viene mangiata dal ragazzo.`, `I libri vengono visti dallo zio.`
+- Działa tylko w czasach prostych: `viene` (presente), `veniva` (imperfetto), `venne` (passato remoto), `verrà` (futuro), `verrebbe` (condizionale), `venga` (congiuntivo presente), `venisse` (congiuntivo imperfetto).
+- W czasach złożonych i w trybie rozkazującym generator zgłasza błąd z wyjaśnieniem, bo wtedy używa się `essere` (`La mela è stata mangiata`, nie `*è venuta mangiata`).
+- `venire` podkreśla czynność (`La porta viene chiusa alle otto` = ktoś ją zamyka), a `essere` może oznaczać też stan (`La porta è chiusa` = jest zamknięta).
 
 ## Ograniczenia
 
@@ -43,5 +59,4 @@ Zadanie: program, w którym użytkownik buduje poprawne składniowo zdanie SVO (
 - Passato remoto: czasowniki z regularnymi dwiema formami (`vendei`/`vendetti`) mają formę na `-ei`; formy nieregularne (`lessi`, `vidi`, `nacqui`...) są wpisane w `REMOTO_MOCNE`.
 - Trapassato remoto (`ebbe mangiato`) w zdaniu pojedynczym jest rzadki, zwykle stoi po `dopo che`; generator go tworzy, bo jest teoretycznie możliwy.
 - Szyk jest tylko SVO. Pytanie różni się od zdania oznajmującego znakiem zapytania, tak jak w mówionym włoskim intonacją.
-- Rozkaźnik dla `Lei` i `Loro` (forma grzecznościowa) nie jest obsługiwany.
 - W słowniku nie ma `essere` ani czasowników modalnych, bo nie pasują do schematu SVO.

@@ -137,6 +137,7 @@ li { margin-bottom: 5px; }
       <div class="pole"><span class="etykieta">Forma zdania</span><div class="segment" id="forma"></div></div>
       <div class="pole"><span class="etykieta">Strona</span><div class="segment" id="strona"></div></div>
       <p class="uwaga" id="uwaga-bierna" hidden>Strona bierna: dopełnienie (O) staje się podmiotem, a podmiot (S) sprawcą z przyimkiem „da”.</p>
+      <p class="uwaga" id="uwaga-venire" hidden>Z „venire” tylko czasy proste (bez trybu rozkazującego); w czasach złożonych używa się „essere”.</p>
       <label class="ptaszek" id="zakaz-pole" hidden><input type="checkbox" id="zakaz"> zakaz (non…)</label>
       <div class="pole" id="czas-pole"><span class="etykieta">Czas</span><select id="czas" aria-label="Czas"></select></div>
     </section>
@@ -160,6 +161,8 @@ const OKRESLNIKI = [["okreslony", "określony"], ["nieokreslony", "nieokreślony
 const WLASCICIELE = [["io", "mój"], ["tu", "twój"], ["lui", "jego/jej"], ["noi", "nasz"], ["voi", "wasz"], ["loro", "ich"]];
 const TYPY_V = [["p", "przechodni"], ["n", "nieprzechodni"], ["z", "zwrotny"]];
 const ZLOZONE = { passato: 1, trapassato: 1, trapassato_remoto: 1, futuro_anteriore: 1, condizionale_passato: 1, cong_passato: 1, cong_trapassato: 1 };
+// Osoby z rozkaźnikiem: tu, noi, voi oraz forma grzecznościowa Lei (3 l.poj.) i Loro (3 l.mn.).
+const OSOBY_ROZKAZU = ["2poj", "1mn", "2mn", "3poj", "3mn"];
 let slownik, ostatnie = "", licznik = 0;
 
 const stan = {
@@ -200,7 +203,7 @@ function pole(tytul, zawartosc) {
   return el("div", { className: "pole" }, el("span", { className: "etykieta", textContent: tytul }), zawartosc);
 }
 
-function tabelaOsob(rola, f, dozwolone) {
+function tabelaOsob(rola, f, dozwolone, grzecznosciowa = false) {
   const komorka = (osoba, liczba, rodzaj, tekst) => {
     const wybrana = +f.osoba === osoba && f.liczba === liczba && (osoba < 3 || f.rodzaj === rodzaj);
     const input = el("input", { type: "radio", name: "os-" + rola, checked: wybrana, disabled: !dozwolone(osoba, liczba) });
@@ -216,8 +219,8 @@ function tabelaOsob(rola, f, dozwolone) {
     el("tr", {}, el("th"), el("th", { textContent: "l. poj." }), el("th", { textContent: "l. mn." })),
     el("tr", {}, el("th", { textContent: "os. 1" }), komorka(1, "poj", null, rola === "O" ? "mi" : "io"), komorka(1, "mn", null, rola === "O" ? "ci" : "noi")),
     el("tr", {}, el("th", { textContent: "os. 2" }), komorka(2, "poj", null, rola === "O" ? "ti" : "tu"), komorka(2, "mn", null, rola === "O" ? "vi" : "voi")),
-    el("tr", {}, el("th", { textContent: "os. 3 r.m." }), komorka(3, "poj", "m", rola === "O" ? "lo" : "lui"), komorka(3, "mn", "m", rola === "O" ? "li" : "loro")),
-    el("tr", {}, el("th", { textContent: "os. 3 r.ż." }), komorka(3, "poj", "f", rola === "O" ? "la" : "lei"), komorka(3, "mn", "f", rola === "O" ? "le" : "loro")),
+    el("tr", {}, el("th", { textContent: "os. 3 r.m." }), komorka(3, "poj", "m", grzecznosciowa ? "Lei" : rola === "O" ? "lo" : "lui"), komorka(3, "mn", "m", grzecznosciowa ? "Loro" : rola === "O" ? "li" : "loro")),
+    el("tr", {}, el("th", { textContent: "os. 3 r.ż." }), komorka(3, "poj", "f", grzecznosciowa ? "Lei" : rola === "O" ? "la" : "lei"), komorka(3, "mn", "f", grzecznosciowa ? "Loro" : rola === "O" ? "le" : "loro")),
   );
   return pole("Osoba i liczba", tabela);
 }
@@ -226,12 +229,16 @@ function panelFrazy(rola, f, rozkaz, bierna) {
   const panel = $("panel-" + rola);
   // W trybie rozkazującym ograniczony jest podmiot gramatyczny: S w stronie czynnej, O w biernej.
   const ograniczony = rozkaz && (rola === "S") !== bierna;
-  const dozwolone = (o, l) => !ograniczony || ["2poj", "1mn", "2mn"].includes(o + l);
+  const dozwolone = (o, l) => !ograniczony || OSOBY_ROZKAZU.includes(o + l);
   const elementy = [pole("Co to jest?", segment("typ-" + rola, [["fraza", "fraza rzeczownikowa"], ["zaimek", "zaimek osobowy"]], f.typ,
     k => { f.typ = k; rysuj(); }, k => ograniczony && k === "fraza"))];
 
   if (f.typ === "zaimek") {
-    elementy.push(tabelaOsob(rola, f, dozwolone));
+    // W rozkaźniku os. 3 to forma grzecznościowa: w stronie czynnej pokazujemy Lei/Loro.
+    elementy.push(tabelaOsob(rola, f, dozwolone, ograniczony && !bierna));
+    if (ograniczony && +f.osoba === 3) {
+      elementy.push(el("p", { className: "uwaga", textContent: "Os. 3 w rozkaźniku = forma grzecznościowa Lei / Loro (congiuntivo presente)." }));
+    }
     const czy3 = +f.osoba === 3;
     if (!czy3 && (stan.V.czas in ZLOZONE || bierna)) {
       elementy.push(pole("Rodzaj (dla zgody imiesłowu)", segment("rodzaj-" + rola, [["m", "męski"], ["f", "żeński"]], f.rodzaj, k => { f.rodzaj = k; rysuj(); })));
@@ -268,9 +275,9 @@ function wybor() {
 async function rysuj() {
   const v = stan.V, rozkaz = v.forma === "rozkazujaca";
   if (v.typ !== "p") v.strona = "czynna";
-  const bierna = v.strona === "bierna";
+  const bierna = v.strona.startsWith("bierna");
   const podmiot = bierna ? stan.O : stan.S;
-  if (rozkaz && (podmiot.typ === "fraza" || !["2poj", "1mn", "2mn"].includes(podmiot.osoba + podmiot.liczba))) {
+  if (rozkaz && (podmiot.typ === "fraza" || !OSOBY_ROZKAZU.includes(podmiot.osoba + podmiot.liczba))) {
     Object.assign(podmiot, { typ: "zaimek", osoba: 2, liczba: "poj" });
   }
   panelFrazy("S", stan.S, rozkaz, bierna);
@@ -284,8 +291,9 @@ async function rysuj() {
     v.czasownik = slownik.czasowniki.find(c => c.typ === k).slowo;
     rysuj();
   });
-  segmentWypelnij($("strona"), "strona", Object.entries(slownik.strony), v.strona, k => { v.strona = k; rysuj(); }, k => k === "bierna" && !czyO);
+  segmentWypelnij($("strona"), "strona", Object.entries(slownik.strony), v.strona, k => { v.strona = k; rysuj(); }, k => k.startsWith("bierna") && !czyO);
   $("uwaga-bierna").hidden = !bierna;
+  $("uwaga-venire").hidden = v.strona !== "bierna_venire";
   const czas = $("czasownik");
   czas.replaceChildren(...slownik.czasowniki.filter(c => c.typ === v.typ).map(c => el("option", { value: c.slowo, textContent: `${c.slowo} · ${c.pl}` })));
   czas.value = v.czasownik;
@@ -386,6 +394,10 @@ function losuj() {
   stan.V.forma = los(["twierdzaca", "twierdzaca", "pytajaca", "przeczaca", "rozkazujaca"]);
   stan.V.przeczenie = stan.V.forma === "rozkazujaca" && Math.random() < .3;
   stan.V.strona = stan.V.typ === "p" && Math.random() < .25 ? "bierna" : "czynna";
+  // Venire tylko w czasach prostych i bez rozkaźnika, inaczej zdanie byłoby błędem.
+  if (stan.V.strona === "bierna" && !(stan.V.czas in ZLOZONE) && stan.V.forma !== "rozkazujaca" && Math.random() < .5) {
+    stan.V.strona = "bierna_venire";
+  }
   rysuj();
 }
 

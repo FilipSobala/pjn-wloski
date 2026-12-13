@@ -28,9 +28,9 @@ Miejsca, w których zadanie nie mówiło dokładnie, co zrobić, i co przyjęli�
 
 - **Słownik:** generator ma własny słownik (108 rzeczowników, 106 przymiotników, 114 czasowników z tłumaczeniem i formami nieregularnymi) zamiast korpusu z etapu 1. Do składni potrzebne są rodzaj, liczba i odmiana, których korpus nie daje.
 - **Pytanie:** zdanie pytające różni się znakiem zapytania (`Il ragazzo mangia la mela?`), bo włoski nie wymaga inwersji, a w mowie pytanie oznacza intonacja.
-- **Tryb rozkazujący:** tylko `tu`, `noi`, `voi`. Forma grzecznościowa (`Lei`, `Loro`) używa congiuntivo i nie mieści się w schemacie „podmiot ukryty + rozkaźnik”.
+- **Tryb rozkazujący:** `tu`, `noi`, `voi` oraz forma grzecznościowa `Lei` i `Loro` (w tabeli osób to osoba 3). Dla `Lei`/`Loro` bierzemy congiuntivo presente (`Mangi!`, `Mangino!`), a klityka stoi przed czasownikiem (`La mangi!`, `Si sieda!`), a nie na końcu jak przy `tu` (`Mangiala!`).
 - **Congiuntivo:** jest, bo zadanie mówi o wszystkich czasach. W zdaniu pojedynczym wyraża życzenie, więc zdanie zaczyna `che` albo `magari`.
-- **Strona bierna:** tworzymy ją z `essere`. Wariant z `venire` (`la mela viene mangiata`) generator podaje w uwagach.
+- **Strona bierna:** dwie opcje, z `essere` i z `venire` (`la mela viene mangiata`). `venire` tylko w czasach prostych; w złożonych i w rozkaźniku generator zgłasza błąd z wyjaśnieniem, że trzeba użyć `essere`.
 
 ## Etap 5: sieć Kohonena
 

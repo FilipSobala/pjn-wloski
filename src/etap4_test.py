@@ -1,7 +1,7 @@
 """Testy generatora: python src/etap4_test.py (z głównego folderu repo)."""
 import unittest
 
-from etap4_gramatyka import generuj, mnoga_rzeczownika, slownik
+from etap4_gramatyka import ZLOZONE, generuj, mnoga_rzeczownika, slownik
 from etap4_slownik import CZASOWNIKI, PRZYMIOTNIKI, RZECZOWNIKI
 
 
@@ -249,6 +249,35 @@ class FormyZdania(unittest.TestCase):
         with self.assertRaises(ValueError):
             zdanie(zaimek(1), "dormire", forma="rozkazujaca")
 
+    def test_rozkaz_grzecznosciowy(self):
+        # Lei = os. 3 l.poj., Loro = os. 3 l.mn.: congiuntivo presente, klityka przed czasownikiem.
+        lei, lei_f, loro = zaimek(3), zaimek(3, rodzaj="f"), zaimek(3, "mn")
+        mela, la, lo = fraza("mela"), zaimek(3, rodzaj="f"), zaimek(3)
+        for s, v, o, przecz, oczekiwane in [
+            (lei, "mangiare", mela, False, "Mangi la mela!"),
+            (loro, "mangiare", mela, False, "Mangino la mela!"),
+            (lei_f, "mangiare", la, False, "La mangi!"),
+            (lei, "mangiare", la, True, "Non la mangi!"),
+            (lei, "mangiare", mela, True, "Non mangi la mela!"),
+            (loro, "mangiare", la, True, "Non la mangino!"),
+            (lei, "fare", lo, False, "Lo faccia!"),
+            (lei, "sedersi", None, False, "Si sieda!"),
+            (loro, "alzarsi", None, False, "Si alzino!"),
+            (lei, "sedersi", None, True, "Non si sieda!"),
+            (lei, "amare", la, False, "L'ami!"),
+            (lei, "dire", zaimek(1), False, "Mi dica!"),
+            (lei, "andare", None, False, "Vada!"),
+            (loro, "venire", None, False, "Vengano!"),
+            (lei, "cercare", fraza("libro"), False, "Cerchi il libro!"),
+            (lei, "capire", mela, False, "Capisca la mela!"),
+            (lei, "avere", mela, False, "Abbia la mela!"),
+            (lei, "sapere", mela, False, "Sappia la mela!"),
+            (loro, "dare", mela, False, "Diano la mela!"),
+            (lei, "uscire", None, False, "Esca!"),
+            (lei, "bere", lo, False, "Lo beva!"),
+        ]:
+            self.assertEqual(zdanie(s, v, o, forma="rozkazujaca", przeczenie=przecz), oczekiwane)
+
 
 class DopelnienieZaimek(unittest.TestCase):
     def test_klityki(self):
@@ -386,6 +415,19 @@ class StronaBierna(unittest.TestCase):
         with self.assertRaises(ValueError):
             zdanie(zaimek(1), "amare", fraza("mela"), forma="rozkazujaca", strona="bierna")
 
+    def test_rozkaz_grzecznosciowy(self):
+        prof = fraza("professore")
+        self.assertEqual(zdanie(prof, "amare", zaimek(3), forma="rozkazujaca", strona="bierna"),
+                         "Sia amato dal professore!")
+        self.assertEqual(zdanie(prof, "amare", zaimek(3, rodzaj="f"), forma="rozkazujaca", strona="bierna"),
+                         "Sia amata dal professore!")
+        self.assertEqual(zdanie(prof, "amare", zaimek(3, "mn"), forma="rozkazujaca", strona="bierna"),
+                         "Siano amati dal professore!")
+        self.assertEqual(zdanie(zaimek(1), "vedere", zaimek(3, "mn", "f"), forma="rozkazujaca",
+                                przeczenie=True, strona="bierna"), "Non siano viste da me!")
+        self.assertEqual(zdanie(zaimek(1, opusc=True), "amare", zaimek(3), forma="rozkazujaca",
+                                strona="bierna"), "Sia amato!")
+
     def test_tylko_przechodnie(self):
         with self.assertRaises(ValueError):
             zdanie(zaimek(1), "dormire", strona="bierna")
@@ -401,6 +443,58 @@ class StronaBierna(unittest.TestCase):
         self.assertEqual(w["drzewo"]["dzieci"][1]["dzieci"][-1]["etykieta"], "PP")
 
 
+class StronaBiernaVenire(unittest.TestCase):
+    def test_czasy_proste(self):
+        s, o = fraza("ragazzo"), fraza("mela")
+        for czas, oczekiwane in [
+            ("presente", "La mela viene mangiata dal ragazzo."),
+            ("imperfetto", "La mela veniva mangiata dal ragazzo."),
+            ("remoto", "La mela venne mangiata dal ragazzo."),
+            ("futuro", "La mela verrà mangiata dal ragazzo."),
+            ("condizionale", "La mela verrebbe mangiata dal ragazzo."),
+            ("cong_presente", "Che la mela venga mangiata dal ragazzo!"),
+            ("cong_imperfetto", "Magari la mela venisse mangiata dal ragazzo!"),
+        ]:
+            self.assertEqual(zdanie(s, "mangiare", o, czas, strona="bierna_venire"), oczekiwane)
+
+    def test_zgoda_i_formy(self):
+        for s, v, o, czas, forma, oczekiwane in [
+            (fraza("zio"), "vedere", fraza("libro", liczba="mn"), "presente", "twierdzaca",
+             "I libri vengono visti dallo zio."),
+            (fraza("donna", liczba="mn"), "scrivere", fraza("lettera", liczba="mn"), "remoto", "twierdzaca",
+             "Le lettere vennero scritte dalle donne."),
+            (fraza("uomo"), "leggere", fraza("lettera"), "futuro", "przeczaca",
+             "La lettera non verrà letta dall'uomo."),
+            (zaimek(2), "vedere", zaimek(1, "mn", "f"), "presente", "twierdzaca", "Noi veniamo viste da te."),
+            (zaimek(1, opusc=True), "leggere", fraza("lettera"), "presente", "pytajaca", "La lettera viene letta?"),
+        ]:
+            self.assertEqual(zdanie(s, v, o, czas, forma, strona="bierna_venire"), oczekiwane)
+
+    def test_czasy_zlozone_to_blad(self):
+        for czas in ("passato", "trapassato", "trapassato_remoto", "futuro_anteriore",
+                     "condizionale_passato", "cong_passato", "cong_trapassato"):
+            with self.assertRaises(ValueError) as blad:
+                zdanie(fraza("ragazzo"), "mangiare", fraza("mela"), czas, strona="bierna_venire")
+            self.assertIn("essere", str(blad.exception))
+
+    def test_bez_rozkazu_i_tylko_przechodnie(self):
+        with self.assertRaises(ValueError):
+            zdanie(zaimek(1), "amare", zaimek(2), forma="rozkazujaca", strona="bierna_venire")
+        with self.assertRaises(ValueError):
+            zdanie(zaimek(1), "dormire", strona="bierna_venire")
+
+    def test_strona_w_wyniku(self):
+        w = generuj({
+            "podmiot": fraza("ragazzo"), "dopelnienie": fraza("mela"),
+            "orzeczenie": dict(czasownik="mangiare", czas="presente", strona="bierna_venire"),
+        })
+        self.assertEqual(w["strona"], "bierna_venire")
+        self.assertEqual([c["rola"] for c in w["czesci"]], ["O", "V", "V", "S"])
+        self.assertIn("bierna_venire", slownik()["strony"])
+        with self.assertRaises(ValueError):
+            zdanie(zaimek(1), "mangiare", fraza("mela"), strona="nieznana")
+
+
 class Calosc(unittest.TestCase):
     def test_kazde_slowo_generuje_zdanie(self):
         d = slownik()
@@ -412,7 +506,11 @@ class Calosc(unittest.TestCase):
                     self.assertTrue(zdanie(tu, c["slowo"], o, czas, forma))
                     if c["typ"] == "p":
                         self.assertTrue(zdanie(tu, c["slowo"], o, czas, forma, strona="bierna"))
-            self.assertTrue(zdanie(tu, c["slowo"], o, forma="rozkazujaca"))
+                        if czas not in ZLOZONE:
+                            self.assertTrue(zdanie(tu, c["slowo"], o, czas, forma, strona="bierna_venire"))
+            for s in (tu, zaimek(1, "mn"), zaimek(2, "mn"), zaimek(3), zaimek(3, "mn")):
+                for zakaz in (False, True):
+                    self.assertTrue(zdanie(s, c["slowo"], o, forma="rozkazujaca", przeczenie=zakaz))
         for r in d["rzeczowniki"]:
             for liczba in ("poj", "mn"):
                 for okr in ("okreslony", "nieokreslony"):
