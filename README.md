@@ -54,3 +54,19 @@ Etapy 1-3 na tym samym korpusie, etap 4 to generator zdań z interfejsem. Na kon
 
 ## Dodatkowo
 `dodatkowe/som_duzy_korpus/`: wersja poza wytycznymi. Sieć z sąsiedztwem (SOM 5 x 10) na korpusie 15 mln słów, dla porównania z wersją główną. Opis w `dodatkowe/som_duzy_korpus/README.md`.
+
+## Podział pracy
+
+**Filip Sobala**
+- Etap 1: wybór korpusu („I promessi sposi”), pobranie z Project Gutenberg i podstawowe czyszczenie tekstu
+- Etap 2: częstość liter, entropia i kod Huffmana
+- Etap 4: generator SVO, czyli słownik, gramatyka (odmiana w 14 czasach, rodzajniki, przymiotniki, klityki, strona bierna z essere), interfejs, drzewo składniowe i testy
+- Etap 5: kolokacje VO z parserem spaCy, sieć Kohonena i analiza klastrów
+- Dodatkowo: SOM na dużym korpusie (`dodatkowe/som_duzy_korpus/`)
+- README i notatki z decyzjami projektowymi
+
+**Dawid Sanocki**
+- Etap 3: częstość słów, prawo Zipfa, słowa potrzebne do zrozumienia 90% tekstu, rdzeń języka
+- Etap 4: rozkaźnik grzecznościowy Lei/Loro i strona bierna z venire (gramatyka, interfejs, testy, opis)
+- Etap 1: dokładniejsze czyszczenie korpusu (strona tytułowa, studium Scherilla, nagłówki rozdziałów, podpisy ilustracji, przypisy, liczby rzymskie), przeliczenie etapów 1, 2, 3 i 5 i aktualizacja wyników w dokumentacji, w tym nowa ocena klastrów sieci Kohonena
+- Sprawozdanie
