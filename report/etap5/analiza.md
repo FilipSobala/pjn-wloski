@@ -8,7 +8,7 @@ Cel: sieć Kohonena, która grupuje rzeczowniki według znaczenia na podstawie t
 |---|---|
 | 100 popularnych czasowników przechodnich | 100 czasowników z największą liczbą dopełnień bliższych w korpusie (`data/etap5/czasowniki.tsv`), bez posiłkowych i modalnych (`essere`, `stare`, `potere`, `dovere`, `volere`) |
 | 1000 popularnych rzeczowników | 1000 najczęstszych rzeczowników korpusu spośród tych, które choć raz są dopełnieniem jednego ze 100 czasowników (`data/etap5/rzeczowniki.tsv`) |
-| korpus z etapu 1 (min. 100 tys. słów) | „I promessi sposi”, 239 tys. słów (290 tys. tokenów z interpunkcją) |
+| korpus z etapu 1 (min. 100 tys. słów) | „I promessi sposi”, 222 tys. słów (270 tys. tokenów z interpunkcją), ten sam zakres tekstu co w etapie 1 |
 | liczba wystąpień kolokacji dla każdego rzeczownika i czasownika | parser zależnościowy spaCy (`it_core_news_md`) szuka par czasownik + dopełnienie bliższe i liczy je po formach podstawowych, więc `mangiò il pane` i `mangiavano pane` to ta sama kolokacja |
 | 1000 wektorów po 100 wartości | `data/etap5/macierz_vo.tsv` |
 | neurony liniowe, zwycięzca = największy sygnał | sygnał neuronu = iloczyn skalarny wag i wejścia, wygrywa największy |
@@ -22,16 +22,16 @@ Pliki: `src/etap5_vo.py` (kolokacje i wektory), `src/etap5_kohonen.py` (sieć), 
 
 ## Dane
 
-- Kolokacji VO w korpusie: 6277 (4647 różnych). W macierzy 1000 x 100: 3765, czyli średnio 3,8 na rzeczownik.
-- 407 rzeczowników ma tylko jedną kolokację, 235 dwie. Wektory są więc bardzo rzadkie: w większości jedna lub dwie niezerowe składowe.
+- Kolokacji VO w korpusie: 5942 (4368 różnych). W macierzy 1000 x 100: 3696, czyli średnio 3,7 na rzeczownik.
+- 417 rzeczowników ma tylko jedną kolokację, 230 dwie. Wektory są więc bardzo rzadkie: w większości jedna lub dwie niezerowe składowe.
 - Najczęstsze czasowniki: `fare`, `avere`, `dare`, `vedere`, `mettere`, `prendere`, `dire`, `trovare`, `portare`, `sentire`.
 
 ## Wyniki uczenia
 
-- Średni sygnał zwycięzcy (podobieństwo rzeczownika do wag jego neuronu, maks. 1): 0,209 przed uczeniem, 0,831 po 10 000 epok. Wartość ustala się po ok. 5000 epok.
+- Średni sygnał zwycięzcy (podobieństwo rzeczownika do wag jego neuronu, maks. 1): 0,208 przed uczeniem, 0,829 po 10 000 epok. Już po 1000 epok jest 0,828, a od ok. 6000 epok nie zmienia się wcale.
 - Wszystkie 50 neuronów ma rzeczowniki, żaden nie jest pusty.
-- Rozmiary klastrów są bardzo nierówne: dwa największe mają 185 i 136 rzeczowników, a 17 neuronów ma 5 lub mniej.
-- To samo przy trzech innych ziarnach losowania: 0 pustych neuronów, największy klaster 182-184 rzeczowniki, średni sygnał 0,828-0,836.
+- Rozmiary klastrów są bardzo nierówne: dwa największe mają 183 i 129 rzeczowników, a 14 neuronów ma 5 lub mniej (jeden ma tylko 1).
+- To samo przy trzech innych ziarnach losowania (1, 2, 3): 0 pustych neuronów, największy klaster 178-183 rzeczowniki, średni sygnał 0,828-0,833.
 
 ## Jak sieć podzieliła rzeczowniki
 
@@ -41,50 +41,51 @@ Ocena klastrów: **J** (jednorodne pole semantyczne), **C** (wyraźny rdzeń i s
 
 | Neuron | Czasownik | Rzeczowniki (przykłady) | Pole | Ocena |
 |---|---|---|---|---|
-| #25 | provare | invidia, gioia, ira, curiosità, desiderio, ribrezzo | uczucia | J |
-| #33 | sentire | vergogna, rabbia, fame, rimorso, orrore, smania | uczucia i doznania | J |
-| #31 | attraversare | sala, orto, bosco, cortile, città, piazza, campo | miejsca | J |
-| #34 | aprire | bocca, finestra, uscio, sportello, adito | to, co się otwiera | J |
-| #36 | raccontare | avventura, storia, avvenimento, accidente, circostanza | opowieści i zdarzenia | C |
-| #28 | scrivere | trattato, poemetto, elogio, esortazione, lettera | teksty | C |
-| #38 | dire | parola, bugia, verità, preghiera, silenzio, no | wypowiedzi (plus osoby: re, conte) | C |
-| #49 | ripetere | canzone, formola, minaccia | wypowiedzi | C |
-| #22 | finire | frase, racconto, conversa | wypowiedzi | C |
-| #18 | ricevere | danaro, premio, bacio, risposta, avviso | to, co się dostaje | C |
-| #46 | portare | abito, roba, fiasco, piatto, arma, croce, spada | rzeczy noszone | C |
-| #17 | passare | ponte, cancello, porta, muro, stecconato | przejścia i przeszkody | C |
-| #43 | vedere | lago, sole, albero, montagna, pietra, portico, raggio | rzeczy widziane | C |
-| #3 | visitare | palazzo, villa, parrocchia, ammalato | miejsca odwiedzane | C |
-| #8 | mangiare | boccone, pane | jedzenie | C |
-| #35 | godere | fama, comodo, credito | dobra niematerialne | C |
-| #37 | usare | violenza, misericordia, artifizio, arte | sposoby postępowania | C |
-| #40 | seguire | convoglio, sentiero, corso, indicazione | drogi | C |
-| #32 | esprimere | impazienza, agitazione | uczucia | C |
-| #23 | scoprire | paese, campanile | miejsca | C |
-| #6 | aiutare | ospite, duca, donna | ludzie | C |
-| #27 | fare | inchino, saluto, chiasso, festa, sforzo, cerimonia | `fare` + rzeczownik | F |
-| #39 | dare | occhiata, retta, spinta, benedizione, udienza, ordine | `dare` + rzeczownik | F |
-| #20 | mettere | mano, piede, dito, mente | `mettere mano/piede` | F |
-| pozostałe 26 | avere, prendere, trovare, tenere, toccare... | np. `avere`: governatore, motivo, luna, sonno, pelle | brak wspólnego pola | N |
+| #33 | sentire | vergogna, rabbia, fame, rimorso, orrore, pietà, rumor, bisbiglio | uczucia i doznania (to, co się czuje lub słyszy) | J |
+| #7 | accrescere | passione, disposizione, persuasione | stany wewnętrzne | J |
+| #15 | provare (+ sapere) | curiosità, invidia, gioia, ira, desiderio, allegrezza | uczucia | C |
+| #46 | indicare, esprimere | impazienza, agitazione, affetto, tormento, fiducia | uczucia wyrażane | C |
+| #34 | mostrare, ripetere | disprezzo, sdegno, maraviglia, timore, canzone, formola | uczucia okazywane i powtarzane teksty | C |
+| #19 | attraversare | sala, spazio, orto, bosco, cortile | miejsca | C |
+| #3 | visitare | palazzo, villa, parrocchia, chiesa, ammalato, infermo | miejsca i chorzy odwiedzani | C |
+| #38 | costeggiare | fianco, confine, canale | brzegi i granice | C |
+| #0 | scoprire | casetta, campanile | budynki | C |
+| #28 | aprire, chiudere | finestra, bocca, uscio, sportello, armadio, adito | to, co się otwiera i zamyka | C |
+| #23 | passare | cancello, ponte, stecconato, porta, muro, processione | przejścia i przeszkody | C |
+| #4 | raccontare | avventura, storia, accaduto, accidente, avvenimento, circostanza | opowieści i zdarzenia | C |
+| #10 | dire | parola, parolina, bugia, verità, silenzio, no, preghiera | wypowiedzi (plus osoby: re, conte, oste) | C |
+| #9 | ricevere | danaro, premio, risposta, avviso, addio, sollievo | to, co się dostaje | C |
+| #24 | portare | abito, livrea, roba, fiasco, piatto, arma, spada, croce | rzeczy noszone | C |
+| #49 | chiamare | guardiano, console, sagrestano, cappellano, curato, donna | ludzie | C |
+| #29 | usare | violenza, artifizio, misericordia, venerazione, baldanza | sposoby postępowania | C |
+| #30 | formare | crocchio, lega, massa, catena | zbiorowości | C |
+| #21 | battere | palma, pugno, dente | części ciała | C |
+| #40 | accettare | ricompensa, condizione | to, co się przyjmuje | C |
+| #27 | fare | inchino, saluto, festa, cerimonia, colpo, spettacolo | `fare` + rzeczownik | F |
+| #18 | dare | occhiata, retta, spinta, benedizione, udienza, avvertimento | `dare` + rzeczownik | F |
+| #17 | mettere | mano, piede, dito, mente | `mettere mano/piede` | F |
+| #20 | prendere | partito, misura, rincorsa, cura, impegno, terra | `prendere` + rzeczownik | F |
+| #42 | riprendere | fiato, filo, animo, corso, racconto | `riprendere fiato/animo` (plus osoby) | F |
+| pozostałe 25 | avere, vedere, trovare, tenere, toccare + scrivere... | np. `avere`: bisogno, governatore, motivo, luna, sonno, pelle | brak wspólnego pola | N |
 
-Podsumowanie: 4 neurony jednorodne, 17 częściowo jednorodnych, 3 frazeologiczne, 26 niejednorodnych.
+Podsumowanie: 2 neurony jednorodne, 18 częściowo jednorodnych, 5 frazeologicznych, 25 niejednorodnych. Granica J/C: w klastrze J do pola pasuje ok. 3/4 rzeczowników lub więcej, w C mniej, ale rdzeń jest wyraźny.
 
 ## Pola semantyczne
 
-Wyraźne pola, które sieć wytworzyła sama: uczucia (#25, #33, #32), miejsca (#31, #3, #23), rzeczy otwierane (#34), teksty i wypowiedzi (#28, #38, #49, #22, #36), rzeczy noszone (#46), to, co się dostaje (#18), jedzenie (#8), drogi i przejścia (#17, #40). To ok. 9 pól.
+Wyraźne pola, które sieć wytworzyła sama: uczucia i stany wewnętrzne (#33, #15, #46, #34, #7), miejsca i budynki (#19, #3, #38, #0), rzeczy otwierane (#28), przejścia (#23), opowieści i wypowiedzi (#4, #10), rzeczy noszone (#24), to, co się dostaje lub przyjmuje (#9, #40), ludzie (#49), sposoby postępowania (#29), zbiorowości (#30), części ciała (#21). To ok. 11 pól, z czego największe są uczucia (5 neuronów) i miejsca (4).
 
-Najlepiej działają czasowniki o wąskim znaczeniu (`provare`, `attraversare`, `aprire`, `scrivere`): ich dopełnienia naprawdę należą do jednego pola. Czasowniki ogólne (`avere`, `fare`, `prendere`, `trovare`, `tenere`) łączą się z czymkolwiek, więc ich neurony są niejednorodne, a przy tym największe (185 i 136 rzeczowników dla `fare` i `avere`).
+Najlepiej działają czasowniki o wąskim znaczeniu (`sentire`, `provare`, `attraversare`, `aprire`, `raccontare`): ich dopełnienia naprawdę należą do jednego pola. Gdy neuron dzieli dwa czasowniki o różnym znaczeniu, klaster się rozjeżdża: #1 łączy `toccare` (fondo, tasto, petto) ze `scrivere` (trattato, dispaccio, lettera), więc teksty nie mają tu osobnego klastra. Czasowniki ogólne (`avere`, `fare`, `vedere`, `trovare`, `tenere`) łączą się z czymkolwiek, więc ich neurony są niejednorodne, a przy tym największe (183, 129 i 80 rzeczowników dla `fare`, `avere` i `vedere`).
 
 ## Czy są neurony, które się niczego nie nauczyły
 
-Nie. Każdy neuron wygrał w czasie uczenia (najmniej #23: 19 996 razy, czyli 2 rzeczowniki x 10 000 epok) i każdy ma po uczeniu co najmniej 2 rzeczowniki. Tak samo przy trzech innych ziarnach.
+Nie. Każdy neuron wygrał w czasie uczenia (najmniej #12: 10 000 razy, czyli 1 rzeczownik x 10 000 epok) i każdy ma po uczeniu co najmniej 1 rzeczownik. Tak samo przy trzech innych ziarnach.
 
 Powód: wektory wejściowe wskazują w ok. 100 różnych kierunkach (osie czasowników), a neuronów jest tylko 50. Losowe wagi z [0, 1] różnią się na tyle, że każdy neuron jest najbliżej przynajmniej jednej grupy wektorów i od pierwszej epoki ją „przejmuje”. Gdyby wektory były gęste i podobne do siebie, część neuronów nigdy by nie wygrała.
 
 ## Wnioski
 
-- Sieć grupuje rzeczowniki, ale przy 239 tys. słów korpusu wektory są za rzadkie (średnio 3,8 kolokacji na rzeczownik), żeby uchwycić podobieństwo między wieloma czasownikami naraz. Klaster to w praktyce „rzeczowniki, których najczęstszym czasownikiem jest X”.
-- Gdy czasownik ma wąskie znaczenie, taki klaster jest polem semantycznym (uczucia, miejsca, teksty, rzeczy otwierane).
+- Sieć grupuje rzeczowniki, ale przy 222 tys. słów korpusu wektory są za rzadkie (średnio 3,7 kolokacji na rzeczownik), żeby uchwycić podobieństwo między wieloma czasownikami naraz. Klaster to w praktyce „rzeczowniki, których najczęstszym czasownikiem jest X”.
+- Gdy czasownik ma wąskie znaczenie, taki klaster jest polem semantycznym (uczucia, miejsca, opowieści, rzeczy otwierane).
 - Żaden neuron nie jest martwy, ale rozmiary klastrów są bardzo nierówne.
 - Większy korpus daje gęstsze wektory i dużo lepsze klastry. Sprawdziliśmy to dodatkowo w `dodatkowe/som_duzy_korpus/` (15 mln słów, sieć z sąsiedztwem): tam 28 z 50 neuronów jest jednorodnych.
 
@@ -93,5 +94,5 @@ Powód: wektory wejściowe wskazują w ok. 100 różnych kierunkach (osie czasow
 ```
 pip install -r requirements.txt
 python src/etap5_vo.py        # kolokacje VO i macierz 1000 x 100 (ok. 10 s)
-python src/etap5_kohonen.py   # sieć Kohonena, 10 000 epok (ok. 35 s)
+python src/etap5_kohonen.py   # sieć Kohonena, 10 000 epok (ok. 35-100 s, zależnie od komputera)
 ```

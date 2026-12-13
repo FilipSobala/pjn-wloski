@@ -13,12 +13,12 @@ Zadanie: policzyć częstość słów, sprawdzić prawo Zipfa, policzyć, ile s�
 
 | | apostrof_usuniety | bez_slow_z_apostrofem |
 |---|---|---|
-| Słów | 238 988 | 228 371 |
-| Różnych słów | 21 440 | 21 361 |
-| s (Zipf) | 1,124 | 1,113 |
-| R^2 (log-log) | 0,973 | 0,973 |
-| Słów na 90% tekstu | 5 013 | 5 219 |
-| Rdzeń pokrywa tekstu | 47,4% | 47,2% |
+| Słów | 222 002 | 212 151 |
+| Różnych słów | 19 071 | 18 989 |
+| s (Zipf) | 1,145 | 1,134 |
+| R^2 (log-log) | 0,975 | 0,974 |
+| Słów na 90% tekstu | 4 351 | 4 536 |
+| Rdzeń pokrywa tekstu | 48,0% | 47,9% |
 
 Obie wersje spełniają prawo Zipfa w przybliżeniu (s ok. 1,1). W wersji `apostrof_usuniety` w rdzeniu są skróty `l`, `d`, `s` (z `l'`, `d'`, `s'`), w drugiej wersji ich nie ma.
 

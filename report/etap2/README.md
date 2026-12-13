@@ -14,12 +14,12 @@ Zadanie: ustalić alfabet włoski, oczyścić tekst do liter i spacji, policzyć
 
 | | apostrof_usuniety | bez_slow_z_apostrofem |
 |---|---|---|
-| Słów | 238 988 | 228 371 |
-| Znaków | 1 335 600 | 1 304 608 |
-| Entropia (nat/symbol) | 2,7473 | 2,7486 |
-| Entropia (bit/symbol) | 3,9635 | 3,9654 |
-| Średnia długość Huffmana (bit/symbol) | 4,0093 | 4,0096 |
-| Efektywność kodu | 98,86% | 98,90% |
+| Słów | 222 002 | 212 151 |
+| Znaków | 1 239 533 | 1 210 705 |
+| Entropia (nat/symbol) | 2,7474 | 2,7487 |
+| Entropia (bit/symbol) | 3,9637 | 3,9655 |
+| Średnia długość Huffmana (bit/symbol) | 4,0096 | 4,0090 |
+| Efektywność kodu | 98,85% | 98,91% |
 
 Wybór wersji prawie nie zmienia wyników (różnica w trzecim miejscu po przecinku).
 

@@ -1,187 +1,187 @@
 # Etap 3: wyniki (bez_slow_z_apostrofem)
 
-- Słów w tekście: 228371
-- Różnych słów: 21361
-- Słowa występujące raz: 11148
+- Słów w tekście: 212151
+- Różnych słów: 18989
+- Słowa występujące raz: 9749
 
 ## Najczęstsze słowa
 
 | Ranga | Słowo | Liczba | Procent | Ranga * liczba |
 |---|---|---|---|---|
-| 1 | e | 10265 | 4.49% | 10265 |
-| 2 | che | 7055 | 3.09% | 14110 |
-| 3 | di | 6738 | 2.95% | 20214 |
-| 4 | a | 4871 | 2.13% | 19484 |
-| 5 | il | 4318 | 1.89% | 21590 |
-| 6 | la | 4076 | 1.78% | 24456 |
-| 7 | un | 3616 | 1.58% | 25312 |
-| 8 | non | 3592 | 1.57% | 28736 |
-| 9 | in | 3579 | 1.57% | 32211 |
-| 10 | per | 2941 | 1.29% | 29410 |
-| 11 | si | 2281 | 1.00% | 25091 |
-| 12 | con | 2045 | 0.90% | 24540 |
-| 13 | una | 2031 | 0.89% | 26403 |
-| 14 | le | 1824 | 0.80% | 25536 |
-| 15 | piu | 1759 | 0.77% | 26385 |
-| 16 | da | 1640 | 0.72% | 26240 |
-| 17 | era | 1617 | 0.71% | 27489 |
-| 18 | ma | 1555 | 0.68% | 27990 |
-| 19 | se | 1451 | 0.64% | 27569 |
-| 20 | del | 1448 | 0.63% | 28960 |
-| 21 | gli | 1310 | 0.57% | 27510 |
-| 22 | come | 1298 | 0.57% | 28556 |
-| 23 | i | 1238 | 0.54% | 28474 |
-| 24 | al | 1050 | 0.46% | 25200 |
-| 25 | quel | 1018 | 0.45% | 25450 |
-| 26 | della | 1007 | 0.44% | 26182 |
-| 27 | lo | 847 | 0.37% | 22869 |
-| 28 | ne | 835 | 0.37% | 23380 |
-| 29 | quella | 793 | 0.35% | 22997 |
-| 30 | anche | 785 | 0.34% | 23550 |
+| 1 | e | 9494 | 4.48% | 9494 |
+| 2 | che | 6692 | 3.15% | 13384 |
+| 3 | di | 6248 | 2.95% | 18744 |
+| 4 | a | 4592 | 2.16% | 18368 |
+| 5 | il | 3937 | 1.86% | 19685 |
+| 6 | la | 3794 | 1.79% | 22764 |
+| 7 | un | 3463 | 1.63% | 24241 |
+| 8 | in | 3397 | 1.60% | 27176 |
+| 9 | non | 3379 | 1.59% | 30411 |
+| 10 | per | 2809 | 1.32% | 28090 |
+| 11 | si | 2175 | 1.03% | 23925 |
+| 12 | una | 1967 | 0.93% | 23604 |
+| 13 | con | 1961 | 0.92% | 25493 |
+| 14 | piu | 1671 | 0.79% | 23394 |
+| 15 | le | 1664 | 0.78% | 24960 |
+| 16 | era | 1545 | 0.73% | 24720 |
+| 17 | da | 1540 | 0.73% | 26180 |
+| 18 | ma | 1458 | 0.69% | 26244 |
+| 19 | se | 1390 | 0.66% | 26410 |
+| 20 | del | 1265 | 0.60% | 25300 |
+| 21 | come | 1262 | 0.59% | 26502 |
+| 22 | gli | 1248 | 0.59% | 27456 |
+| 23 | i | 1139 | 0.54% | 26197 |
+| 24 | quel | 980 | 0.46% | 23520 |
+| 25 | al | 944 | 0.44% | 23600 |
+| 26 | della | 929 | 0.44% | 24154 |
+| 27 | lo | 804 | 0.38% | 21708 |
+| 28 | ne | 764 | 0.36% | 21392 |
+| 29 | quella | 762 | 0.36% | 22098 |
+| 30 | anche | 760 | 0.36% | 22800 |
 
 ## Prawo Zipfa
 
 Zipf: liczba wystąpień f słowa o randze r to ok. C / r^s, gdzie s jest bliskie 1. Na wykresie log-log punkty powinny leżeć na prostej.
 
-- Dopasowane s: 1.113
-- C: 47241
-- R^2 dopasowania w skali log-log: 0.973
+- Dopasowane s: 1.134
+- C: 51193
+- R^2 dopasowania w skali log-log: 0.974
 - Wykres: `zipf.png`
 
 | Ranga | Liczba | Z prawa Zipfa (C / r^s) |
 |---|---|---|
-| 1 | 10265 | 47241 |
-| 2 | 7055 | 21846 |
-| 5 | 4318 | 7881 |
-| 10 | 2941 | 3644 |
-| 50 | 488 | 608 |
-| 100 | 283 | 281 |
-| 500 | 52 | 47 |
-| 1000 | 24 | 22 |
-| 5000 | 4 | 4 |
-| 10000 | 2 | 2 |
+| 1 | 9494 | 51193 |
+| 2 | 6692 | 23331 |
+| 5 | 3937 | 8256 |
+| 10 | 2809 | 3763 |
+| 50 | 466 | 607 |
+| 100 | 273 | 277 |
+| 500 | 49 | 45 |
+| 1000 | 22 | 20 |
+| 5000 | 3 | 3 |
+| 10000 | 1 | 1 |
 
 ## Słowa na 90% tekstu
 
-- 5219 najczęstszych słów (24.4% słownika) daje 90% wszystkich wystąpień.
+- 4536 najczęstszych słów (23.9% słownika) daje 90% wszystkich wystąpień.
 - Pełna lista tych słów (ranga, słowo, liczba, pokrycie narastająco): `lista_90.tsv`.
-- Dla porównania 50%: 120 słów.
-- Dla porównania 75%: 1030 słów.
-- Dla porównania 95%: 10078 słów.
+- Dla porównania 50%: 113 słów.
+- Dla porównania 75%: 915 słów.
+- Dla porównania 95%: 8811 słów.
 
 ## Rdzeń języka
 
 Graf: wierzchołek to słowo, krawędź łączy dwa słowa, jeśli choć raz stoją obok siebie w tekście. Rdzeń to 100 słów z największą liczbą różnych sąsiadów (stopień wierzchołka).
 
-- Wierzchołków: 21361, krawędzi: 120258
-- Rdzeń pokrywa 47.2% wszystkich wystąpień słów.
-- Wspólnych słów z top 100 częstości: 85
+- Wierzchołków: 18989, krawędzi: 110282
+- Rdzeń pokrywa 47.9% wszystkich wystąpień słów.
+- Wspólnych słów z top 100 częstości: 86
 
 | Nr | Słowo | Sąsiadów | Liczba wystąpień |
 |---|---|---|---|
-| 1 | e | 6463 | 10265 |
-| 2 | di | 4512 | 6738 |
-| 3 | che | 3713 | 7055 |
-| 4 | a | 3253 | 4871 |
-| 5 | il | 2585 | 4318 |
-| 6 | la | 2507 | 4076 |
-| 7 | un | 2296 | 3616 |
-| 8 | per | 2264 | 2941 |
-| 9 | in | 2233 | 3579 |
-| 10 | non | 1922 | 3592 |
-| 11 | si | 1663 | 2281 |
-| 12 | con | 1542 | 2045 |
-| 13 | le | 1468 | 1824 |
-| 14 | da | 1463 | 1640 |
-| 15 | una | 1453 | 2031 |
-| 16 | piu | 1434 | 1759 |
-| 17 | ma | 1407 | 1555 |
-| 18 | del | 1294 | 1448 |
-| 19 | era | 1188 | 1617 |
-| 20 | come | 1147 | 1298 |
-| 21 | i | 1064 | 1238 |
-| 22 | al | 1043 | 1050 |
-| 23 | della | 997 | 1007 |
-| 24 | gli | 997 | 1310 |
-| 25 | se | 880 | 1451 |
-| 26 | ne | 836 | 835 |
-| 27 | o | 827 | 692 |
-| 28 | lo | 805 | 847 |
-| 29 | cosi | 785 | 674 |
-| 30 | alla | 776 | 746 |
-| 31 | anche | 706 | 785 |
-| 32 | quel | 671 | 1018 |
-| 33 | nel | 654 | 562 |
-| 34 | quella | 610 | 793 |
-| 35 | aveva | 581 | 757 |
-| 36 | poi | 573 | 628 |
-| 37 | senza | 560 | 455 |
-| 38 | io | 547 | 632 |
-| 39 | ora | 481 | 459 |
-| 40 | quando | 481 | 488 |
-| 41 | renzo | 480 | 590 |
-| 42 | qualche | 464 | 481 |
-| 43 | perche | 458 | 430 |
-| 44 | chi | 454 | 547 |
-| 45 | altro | 443 | 550 |
-| 46 | delle | 431 | 356 |
-| 47 | due | 430 | 507 |
-| 48 | ci | 427 | 538 |
-| 49 | loro | 426 | 467 |
-| 50 | dal | 409 | 282 |
-| 51 | nella | 408 | 343 |
-| 52 | ogni | 408 | 437 |
-| 53 | disse | 407 | 616 |
-| 54 | mi | 397 | 414 |
-| 55 | uno | 394 | 443 |
-| 56 | questo | 390 | 561 |
-| 57 | cosa | 381 | 589 |
-| 58 | suo | 379 | 619 |
-| 59 | tutto | 374 | 530 |
-| 60 | dove | 371 | 327 |
-| 61 | vi | 370 | 355 |
-| 62 | tanto | 366 | 384 |
-| 63 | sua | 364 | 581 |
-| 64 | sempre | 360 | 335 |
-| 65 | questa | 358 | 421 |
-| 66 | fu | 354 | 323 |
-| 67 | li | 353 | 326 |
-| 68 | dalla | 351 | 265 |
-| 69 | gia | 351 | 338 |
-| 70 | tutti | 348 | 407 |
-| 71 | qui | 347 | 370 |
-| 72 | tra | 347 | 364 |
-| 73 | ha | 335 | 451 |
-| 74 | col | 329 | 243 |
-| 75 | lucia | 329 | 400 |
-| 76 | eran | 326 | 253 |
-| 77 | lui | 325 | 589 |
-| 78 | bene | 323 | 373 |
-| 79 | fosse | 322 | 421 |
-| 80 | altra | 311 | 305 |
-| 81 | son | 310 | 307 |
-| 82 | altri | 303 | 357 |
-| 83 | subito | 302 | 291 |
-| 84 | gran | 299 | 361 |
-| 85 | ai | 291 | 192 |
-| 86 | ad | 286 | 210 |
-| 87 | esser | 285 | 232 |
-| 88 | pero | 284 | 228 |
-| 89 | ho | 280 | 385 |
-| 90 | far | 279 | 412 |
-| 91 | sul | 277 | 216 |
-| 92 | suoi | 276 | 265 |
-| 93 | mai | 273 | 263 |
-| 94 | dopo | 271 | 315 |
-| 95 | fatto | 270 | 392 |
-| 96 | alle | 259 | 204 |
-| 97 | allora | 255 | 229 |
-| 98 | prima | 253 | 297 |
-| 99 | quelle | 247 | 280 |
-| 100 | ben | 245 | 183 |
+| 1 | e | 5909 | 9494 |
+| 2 | di | 4135 | 6248 |
+| 3 | che | 3469 | 6692 |
+| 4 | a | 3012 | 4592 |
+| 5 | la | 2303 | 3794 |
+| 6 | il | 2295 | 3937 |
+| 7 | un | 2167 | 3463 |
+| 8 | per | 2155 | 2809 |
+| 9 | in | 2102 | 3397 |
+| 10 | non | 1781 | 3379 |
+| 11 | si | 1574 | 2175 |
+| 12 | con | 1452 | 1961 |
+| 13 | una | 1411 | 1967 |
+| 14 | da | 1375 | 1540 |
+| 15 | piu | 1366 | 1671 |
+| 16 | le | 1322 | 1664 |
+| 17 | ma | 1306 | 1458 |
+| 18 | era | 1135 | 1545 |
+| 19 | come | 1111 | 1262 |
+| 20 | del | 1103 | 1265 |
+| 21 | i | 982 | 1139 |
+| 22 | gli | 944 | 1248 |
+| 23 | della | 925 | 929 |
+| 24 | al | 919 | 944 |
+| 25 | se | 836 | 1390 |
+| 26 | lo | 764 | 804 |
+| 27 | ne | 760 | 764 |
+| 28 | cosi | 753 | 647 |
+| 29 | o | 752 | 633 |
+| 30 | alla | 724 | 701 |
+| 31 | anche | 689 | 760 |
+| 32 | quel | 642 | 980 |
+| 33 | nel | 604 | 513 |
+| 34 | quella | 582 | 762 |
+| 35 | poi | 559 | 605 |
+| 36 | aveva | 549 | 717 |
+| 37 | senza | 546 | 442 |
+| 38 | io | 491 | 583 |
+| 39 | renzo | 477 | 585 |
+| 40 | ora | 474 | 449 |
+| 41 | quando | 450 | 461 |
+| 42 | qualche | 449 | 466 |
+| 43 | chi | 443 | 531 |
+| 44 | perche | 435 | 408 |
+| 45 | altro | 433 | 533 |
+| 46 | ci | 421 | 528 |
+| 47 | due | 413 | 480 |
+| 48 | loro | 411 | 449 |
+| 49 | disse | 405 | 612 |
+| 50 | delle | 400 | 328 |
+| 51 | ogni | 397 | 420 |
+| 52 | uno | 375 | 421 |
+| 53 | cosa | 374 | 579 |
+| 54 | questo | 373 | 536 |
+| 55 | dal | 364 | 253 |
+| 56 | nella | 363 | 307 |
+| 57 | tutto | 363 | 516 |
+| 58 | mi | 360 | 377 |
+| 59 | dove | 358 | 315 |
+| 60 | tanto | 349 | 365 |
+| 61 | suo | 348 | 567 |
+| 62 | tutti | 340 | 388 |
+| 63 | vi | 340 | 326 |
+| 64 | sempre | 339 | 317 |
+| 65 | questa | 337 | 403 |
+| 66 | li | 336 | 307 |
+| 67 | sua | 333 | 539 |
+| 68 | tra | 331 | 350 |
+| 69 | dalla | 326 | 246 |
+| 70 | lucia | 326 | 397 |
+| 71 | fu | 325 | 297 |
+| 72 | gia | 321 | 312 |
+| 73 | ha | 318 | 430 |
+| 74 | qui | 316 | 348 |
+| 75 | eran | 314 | 244 |
+| 76 | bene | 312 | 358 |
+| 77 | fosse | 312 | 411 |
+| 78 | col | 310 | 231 |
+| 79 | lui | 302 | 556 |
+| 80 | altra | 301 | 294 |
+| 81 | subito | 294 | 285 |
+| 82 | altri | 285 | 338 |
+| 83 | gran | 285 | 349 |
+| 84 | son | 284 | 290 |
+| 85 | esser | 276 | 225 |
+| 86 | pero | 275 | 220 |
+| 87 | ho | 273 | 376 |
+| 88 | far | 271 | 403 |
+| 89 | fatto | 265 | 381 |
+| 90 | dopo | 263 | 301 |
+| 91 | sul | 253 | 197 |
+| 92 | ad | 252 | 183 |
+| 93 | suoi | 252 | 245 |
+| 94 | mai | 250 | 243 |
+| 95 | prima | 239 | 281 |
+| 96 | alle | 238 | 187 |
+| 97 | allora | 236 | 211 |
+| 98 | quelle | 235 | 267 |
+| 99 | voi | 235 | 358 |
+| 100 | ancora | 234 | 187 |
 
 ## Wnioski
 
-- Włoski w tym korpusie spełnia prawo Zipfa w przybliżeniu: s = 1.11 (bliskie 1), punkty na wykresie log-log układają się prawie w prostą. Odchylenia są na początku (kilka najczęstszych słów) i na końcu (dużo słów występujących raz).
-- Mało słów robi większość tekstu: 5219 słów daje 90% wystąpień.
+- Włoski w tym korpusie spełnia prawo Zipfa w przybliżeniu: s = 1.13 (bliskie 1), punkty na wykresie log-log układają się prawie w prostą. Odchylenia są na początku (kilka najczęstszych słów) i na końcu (dużo słów występujących raz).
+- Mało słów robi większość tekstu: 4536 słów daje 90% wystąpień.
 - Rdzeń to głównie słowa funkcyjne (rodzajniki, przyimki, spójniki, zaimki). Stoją obok prawie każdego innego słowa, więc mają najwięcej połączeń. Rdzeń prawie pokrywa się z listą najczęstszych słów.

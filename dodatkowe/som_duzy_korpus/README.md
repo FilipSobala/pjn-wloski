@@ -6,7 +6,7 @@ Czym różni się od wersji głównej:
 
 | | Wersja główna (wytyczne) | Ta wersja (dodatkowa) |
 |---|---|---|
-| Korpus | korpus z etapu 1 („I promessi sposi”, ok. 240 tys. słów) | 244 książki z Project Gutenberg, 15 mln słów |
+| Korpus | korpus z etapu 1 („I promessi sposi”, ok. 222 tys. słów) | 244 książki z Project Gutenberg, 15 mln słów |
 | Neuron zwycięski | największy sygnał (neurony liniowe, iloczyn wag i wejścia) | najmniejsza odległość euklidesowa |
 | Uczenie | tylko neuron zwycięski | zwycięzca i sąsiedzi na siatce 5 x 10 (SOM) |
 | Wagi początkowe | losowe z [0, 1], znormalizowane | losowe z rozkładu normalnego, znormalizowane |

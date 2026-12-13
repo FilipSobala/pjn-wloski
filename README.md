@@ -23,7 +23,8 @@ Etapy 1-3 na tym samym korpusie, etap 4 to generator zdań z interfejsem. Na kon
 ## Etap 1: jak
 1. Książka z Project Gutenberg do `data/raw/`.
 2. `python src/etap1_korpus.py`
-3. Wynik: `data/clean/korpus.txt` (same małe litery i słowa, 239 215 słów).
+3. Czyszczenie: tekst od pierwszego rozdziału do słowa FINE (bez strony tytułowej, studium Scherilla, spisu rozdziałów, Introduzione i reklamy wydawcy), bez nagłówków `CAPITOLO`, podpisów ilustracji, przypisów bibliograficznych i liczb rzymskich (`xvii`, `iv`).
+4. Wynik: `data/clean/korpus.txt` (same małe litery i słowa, 222 038 słów).
 
 ## Etap 2: jak
 1. `python src/etap2_statystyka.py`

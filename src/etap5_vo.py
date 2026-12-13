@@ -1,7 +1,8 @@
 """Etap 5, krok 1: kolokacje VO (czasownik + dopełnienie bliższe) i wektory rzeczowników.
 
-Korpus: ten sam tekst co w etapie 1 („I promessi sposi”). Bierzemy go z data/raw,
-bo parser potrzebuje interpunkcji i wielkich liter, których czysty korpus nie ma.
+Korpus: ten sam tekst co w etapie 1 („I promessi sposi” od pierwszego rozdziału do FINE,
+bez podpisów ilustracji i przypisów). Bierzemy go z data/raw i tniemy tymi samymi regułami
+co etap 1, bo parser potrzebuje interpunkcji i wielkich liter, których czysty korpus nie ma.
 
 Kolokacja VO to czasownik i rzeczownik będący jego dopełnieniem bliższym (relacja `obj`
 parsera zależnościowego spaCy, model it_core_news_md), np. „mangiare il pane”
@@ -24,6 +25,9 @@ from pathlib import Path
 
 import spacy
 
+from etap1_korpus import (ILUSTRACJA, KONIEC_TEKSTU, OCR_IL, POCZATEK_TEKSTU, PRZYPIS,
+                          ZNACZNIK_PRZYPISU)
+
 RAW = Path("data/raw/promessi_sposi.txt")
 DANE = Path("data/etap5")
 LICZBA_CZASOWNIKOW = 100
@@ -31,7 +35,6 @@ LICZBA_RZECZOWNIKOW = 1000
 
 START = "*** START OF THE PROJECT GUTENBERG EBOOK"
 END = "*** END OF THE PROJECT GUTENBERG EBOOK"
-POCZATEK_TEKSTU = "OPERE DI ALESSANDRO MANZONI"
 
 # Posiłkowe i modalne: nie są czasownikami przechodnimi w sensie „jeść chleb”.
 POMIJANE = {"essere", "stare", "potere", "dovere", "volere"}
@@ -50,7 +53,11 @@ RZECZOWNIK = re.compile(r"^[a-zàèéìòù]{2,}$")
 def akapity():
     tekst = RAW.read_text(encoding="utf-8")
     tekst = tekst.split(START, 1)[1].split(END, 1)[0]
-    tekst = tekst[tekst.index(POCZATEK_TEKSTU):].replace("’", "'").replace("\r", "")
+    tekst = tekst[tekst.index(POCZATEK_TEKSTU):tekst.rindex(KONIEC_TEKSTU)]
+    tekst = ILUSTRACJA.sub(" ", tekst)
+    tekst = PRZYPIS.sub(" ", tekst)
+    tekst = ZNACZNIK_PRZYPISU.sub("", tekst)
+    tekst = OCR_IL.sub("Il", tekst).replace("’", "'").replace("\r", "")
     for akapit in re.split(r"\n\s*\n", tekst):
         akapit = " ".join(akapit.split())
         if len(akapit) > 40 and not akapit.isupper():
